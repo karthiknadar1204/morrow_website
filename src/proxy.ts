@@ -1,0 +1,97 @@
+import { NextRequest, NextResponse } from "next/server";
+import { pages, paths } from "./lib/pages";
+import { siteOrigin, supportEmail } from "./lib/product";
+
+const link = (path: string) => siteOrigin + "/" + path;
+const links = paths
+  .map(
+    (key) =>
+      "- [" +
+      pages[key].title +
+      "](" +
+      link(key) +
+      ") · [Markdown](" +
+      link((key || "index") + ".md") +
+      ")",
+  )
+  .join("\n");
+function plain(content: string, canonical?: string) {
+  const response = new NextResponse(content + "\n", {
+    headers: {
+      "Content-Type": canonical
+        ? "text/markdown; charset=utf-8"
+        : "text/plain; charset=utf-8",
+      "X-Robots-Tag": "noindex, follow",
+      Vary: "Accept",
+    },
+  });
+  if (canonical) {
+    response.headers.set("Content-Location", canonical);
+    response.headers.set("Link", "<" + canonical + '>; rel="canonical"');
+  }
+  return response;
+}
+export function proxy(request: NextRequest) {
+  const path = request.nextUrl.pathname.slice(1);
+  const markdown = (key: (typeof paths)[number]) => {
+    const page = pages[key];
+    return [
+      "# " + page.title,
+      "Canonical: " + link(key),
+      page.description,
+      ...page.sections.map(
+        ({ heading, body }) => "## " + heading + "\n\n" + body,
+      ),
+      key === "support"
+        ? supportEmail ||
+          "For personal support, reply to your preview invitation."
+        : "",
+      "## More from Morrow\n\n" + links,
+    ]
+      .filter(Boolean)
+      .join("\n\n");
+  };
+  if (path === "llms.txt")
+    return plain(
+      "# Morrow\n\n> " +
+        pages[""].description +
+        "\n\n## Public pages\n\n" +
+        links,
+    );
+  if (path === "llms-full.txt")
+    return plain(paths.map(markdown).join("\n\n---\n\n"));
+  if (path === "ai.txt")
+    return plain(
+      "[attribution]\nMorrow — cite the canonical page URL.\n\n[content]\n" +
+        link("llms.txt"),
+    );
+  const requested =
+    request.headers.get("accept")?.split(",")[0].trim().split(";")[0] ===
+    "text/markdown";
+  const key = paths.find(
+    (k) => path === (k || "index") + ".md" || (requested && path === k),
+  );
+  if (key !== undefined) return plain(markdown(key), link(key));
+  const response = NextResponse.next();
+  response.headers.append("Vary", "Accept");
+  return response;
+}
+export const config = {
+  matcher: [
+    "/",
+    "/morrow",
+    "/support",
+    "/privacy",
+    "/terms",
+    "/license",
+    "/index.md",
+    "/morrow.md",
+    "/support.md",
+    "/privacy.md",
+    "/terms.md",
+    "/license.md",
+    "/llms.txt",
+    "/llms-full.txt",
+    "/ai.txt",
+  ],
+};
