@@ -58,15 +58,18 @@ if (process.env.MORROW_VERIFY_GA === "1") {
     const hits: URLSearchParams[] = [];
     await page.addInitScript({
       content: `window.dataLayer = window.dataLayer || [];
-        function markDeveloperTraffic() { window.dataLayer.push(arguments); }
-        markDeveloperTraffic("set", { debug_mode: true });`,
+        window.gtag = function (command, name, params) {
+          if (command === 'config' || command === 'event')
+            arguments[2] = { ...params, debug_mode: true };
+          window.dataLayer.push(arguments);
+        };`,
     });
     page.on("request", (request) => {
       const url = new URL(request.url());
       if (!analyticsHost.test(url.hostname)) return;
       requests.push(request.url() + " " + (request.postData() ?? ""));
       if (!url.pathname.endsWith("/collect")) return;
-      for (const row of (request.postData() ?? "").split("\n")) {
+      for (const row of (request.postData() ?? "").split(/\r?\n/)) {
         hits.push(new URLSearchParams(url.search + "&" + row));
       }
     });
@@ -92,7 +95,9 @@ if (process.env.MORROW_VERIFY_GA === "1") {
     await settings.click();
     await panel.getByRole("button", { name: "Allow" }).click();
     await expect.poll(() => count("page_view"), { timeout: 15000 }).toBe(1);
-    expect(hits[0].get("_dbg")).toBe("1");
+    const isDebug = (hit: URLSearchParams) =>
+      hit.get("_dbg") === "1" || hit.get("ep.debug_mode") === "true";
+    expect(isDebug(hits[0])).toBe(true);
     expect((await analyticsCookies(page)).length).toBeGreaterThan(0);
     await join.click();
     await expect(
@@ -109,7 +114,7 @@ if (process.env.MORROW_VERIFY_GA === "1") {
       .click();
     await expect(page).toHaveURL(site + "/support");
     await expect.poll(() => count("page_view"), { timeout: 10000 }).toBe(2);
-    expect(count("demo_complete")).toBe(2);
+    await expect.poll(() => count("demo_complete"), { timeout: 12000 }).toBe(2);
     expect(count("license_interest")).toBe(1);
     expect(count("purchase")).toBe(0);
     expect(
@@ -119,7 +124,8 @@ if (process.env.MORROW_VERIFY_GA === "1") {
     ).toEqual([site + "/", site + "/support"]);
     for (const hit of hits) {
       expect(hit.get("dr")).toBeFalsy();
-      expect(hit.get("_dbg")).toBe("1");
+      expect(hit.get("tid")).toBe("G-8FBXJL12QL");
+      expect(isDebug(hit)).toBe(true);
     }
     expect(requests.join(" ")).not.toMatch(
       /morrow-probe|sample-probe|referrer-probe|dodopayments|pdt_/,

@@ -1,5 +1,6 @@
 declare global {
   interface Window {
+    dataLayer?: IArguments[];
     gtag?: (...args: unknown[]) => void;
     [key: `ga-disable-${string}`]: boolean;
   }
@@ -85,20 +86,22 @@ function acquisitionSource() {
   return {};
 }
 
-export function viewPage(id: string, url: string, title: string) {
-  const { gtag } = window;
-  if (!gtag || pageLocation === url || readChoice() !== "allowed") return;
+function queueCommand() {
+  const layer = (window.dataLayer ??= []);
+  // eslint-disable-next-line prefer-rest-params -- The Google tag command queue requires an Arguments object.
+  layer.push(arguments);
+}
 
+export function viewPage(id: string, url: string, title: string) {
+  if (pageLocation === url || readChoice() !== "allowed") return;
+  if (!configured && window[`ga-disable-${id}`]) return;
+
+  window.gtag ??= queueCommand;
+  const { gtag } = window;
+  const page = { page_location: url, page_title: title, page_referrer: "" };
   if (!configured) {
-    if (window[`ga-disable-${id}`]) return;
-    gtag("consent", "default", {
-      ad_storage: "denied",
-      ad_user_data: "denied",
-      ad_personalization: "denied",
-      analytics_storage: "denied",
-    });
-    gtag("js", new Date());
-    gtag("set", {
+    const settings = {
+      ...page,
       ...acquisitionSource(),
       allow_google_signals: false,
       allow_ad_personalization_signals: false,
@@ -106,19 +109,36 @@ export function viewPage(id: string, url: string, title: string) {
       cookie_flags: "SameSite=Lax;Secure",
       ignore_referrer: true,
       send_page_view: false,
+    };
+    gtag("consent", "default", {
+      ad_storage: "denied",
+      ad_user_data: "denied",
+      ad_personalization: "denied",
+      analytics_storage: "granted",
     });
-  }
-  const page = { page_location: url, page_title: title, page_referrer: "" };
-  gtag("set", page);
-  if (!activeId) {
-    window[`ga-disable-${id}`] = false;
-    gtag("consent", "update", { analytics_storage: "granted" });
-    if (!configured) gtag("config", id, { send_page_view: false });
+    gtag("set", settings);
+    gtag("js", new Date());
+    gtag("config", id, settings);
     configured = true;
-    activeId = id;
+  } else {
+    if (!activeId) {
+      window[`ga-disable-${id}`] = false;
+      gtag("consent", "update", { analytics_storage: "granted" });
+    }
+    gtag("set", page);
+    gtag("config", id, { ...page, send_page_view: false, update: true });
   }
   pageLocation = url;
+  activeId = id;
   gtag("event", "page_view", { ...page, send_to: id });
+  if (!document.getElementById("morrow-analytics")) {
+    const script = document.createElement("script");
+    script.id = "morrow-analytics";
+    script.async = true;
+    script.referrerPolicy = "no-referrer";
+    script.src = "https://www.googletagmanager.com/gtag/js?id=" + id;
+    document.head.append(script);
+  }
 }
 
 export function track(event: "demo_complete" | "license_interest") {

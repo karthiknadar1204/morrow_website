@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import Script from "next/script";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import {
   disableAnalytics,
@@ -106,19 +105,6 @@ export function AnalyticsSettings({
             <button onClick={() => choose("allowed")}>Allow</button>
           </div>
         </section>
-      )}
-      {allowed && (
-        <>
-          <Script id="analytics-queue">
-            {
-              "window.dataLayer = window.dataLayer || []; function gtag(){dataLayer.push(arguments)}"
-            }
-          </Script>
-          <Script
-            src={`https://www.googletagmanager.com/gtag/js?id=${measurementId}`}
-            referrerPolicy="no-referrer"
-          />
-        </>
       )}
     </>
   );
