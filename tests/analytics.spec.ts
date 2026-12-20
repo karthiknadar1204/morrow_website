@@ -70,7 +70,11 @@ if (process.env.MORROW_VERIFY_GA === "1") {
       requests.push(request.url() + " " + (request.postData() ?? ""));
       if (!url.pathname.endsWith("/collect")) return;
       for (const row of (request.postData() ?? "").split(/\r?\n/)) {
-        hits.push(new URLSearchParams(url.search + "&" + row));
+        const params = new URLSearchParams(url.search);
+        for (const [key, value] of new URLSearchParams(row)) {
+          params.set(key, value);
+        }
+        hits.push(params);
       }
     });
     const count = (name: string) =>

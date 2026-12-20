@@ -11,6 +11,9 @@ ORIGIN = f"https://{HOST}"
 PAGES = ("/", "/morrow", "/google-meet-wrong-account", "/morrow-vs-meetingbar",
          "/support", "/license", "/privacy", "/terms")
 CHECKOUT_HOST = "test.checkout.dodopayments.com"
+INDEXNOW_KEY = "203c26d21bc6dc2d98caeb602ab258c0"
+BING_VERIFICATION = "A94B4C51DC5413DC065A89A32676395E"
+GA_MEASUREMENT = "G-8FBXJL12QL"
 CHECKOUT = f"https://{CHECKOUT_HOST}/buy/pdt_0NuPAitW0XquweQCvvAcV?quantity=1"
 WORKSPACE_PRODUCTS = {"n5hVexuq1PM9onY9qrmo": "Google Calendar", "sUH4BQXzYXma7NiS94Hi": "Google Meet"}
 
@@ -22,6 +25,7 @@ class Page(HTMLParser):
         self.canonical = []
         self.markdown = []
         self.robots = ""
+        self.bing = []
 
     def handle_starttag(self, tag, attrs):
         values = dict(attrs)
@@ -33,6 +37,8 @@ class Page(HTMLParser):
             self.markdown.append(values.get("href"))
         if tag == "meta" and values.get("name") == "robots":
             self.robots += " " + values.get("content", "")
+        if tag == "meta" and values.get("name") == "msvalidate.01":
+            self.bing.append(values.get("content"))
 
 
 class HealthError(Exception):
@@ -89,6 +95,11 @@ def markdown_url(path):
     return "/index.md" if path == "/" else path + ".md"
 
 
+def indexnow():
+    proof, _ = fetch(HTTPSConnection(HOST, timeout=10), f"/{INDEXNOW_KEY}.txt", "text/plain", (200,))
+    require(proof == INDEXNOW_KEY, "Invalid IndexNow proof")
+
+
 def pages():
     for path in PAGES:
         html, _ = read(path, "text/html", True)
@@ -99,9 +110,12 @@ def pages():
         require(page.canonical in ([ORIGIN + path], [(ORIGIN + path).rstrip("/")]), f"Wrong canonical on {path}")
         require(page.markdown == [ORIGIN + markdown_url(path)], f"Wrong Markdown alternate on {path}")
         require("noindex" not in page.robots.lower(), f"{path} excludes indexing")
+        require(GA_MEASUREMENT in html, f"Missing Morrow Analytics configuration on {path}")
+        require("googletagmanager.com/gtag/js" not in html, f"Initial HTML loads Analytics before consent on {path}")
         checkout = [link for link in page.links if "dodopayments.com" in link.lower()]
         require(all(link == CHECKOUT for link in checkout), f"Unexpected Dodo link on {path}")
         if path == "/":
+            require(page.bing == [BING_VERIFICATION], "Incorrect Bing ownership tag")
             require(checkout and "$9.00" in html and "Test mode" in html, "Missing Ridge $9 test checkout")
         if path == "/support":
             require(any(re.fullmatch(r"mailto:[^\s@?]+@[^\s@?]+\.[^\s@?]+", link) for link in page.links),
@@ -174,6 +188,7 @@ def workspace_status():
 CHECKS = {
     "Website redirects": redirects,
     "Search crawling and sitemap": crawling,
+    "IndexNow verification file": indexnow,
     "Public pages / support / Ridge test link": pages,
     "Discovery files and Markdown": markdown,
     "Ridge test checkout host (no session)": checkout_host,
