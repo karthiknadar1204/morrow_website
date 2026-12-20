@@ -1,0 +1,41 @@
+name: Morrow website health
+run-name: ${{ inputs.alert_test && 'TEST — intentional Morrow health alert' || 'Check meetmorrow.space' }}
+
+on:
+  schedule:
+    - cron: "17 * * * *"
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      alert_test:
+        description: "Test notifications by failing this run after the live checks pass"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  health:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Allow time for the Vercel deployment
+        if: github.event_name == 'push'
+        run: sleep 75
+      - name: Verify public pages and test checkout
+        run: |
+          for attempt in 1 2 3; do
+            if python3 scripts/check_website.py; then exit 0; fi
+            if [ "$attempt" -lt 3 ]; then sleep 20; fi
+          done
+          exit 1
+      - name: TEST — trigger a controlled failure notification
+        if: inputs.alert_test
+        run: |
+          echo "::error::Intentional alert test. All live website checks passed."
+          exit 1
