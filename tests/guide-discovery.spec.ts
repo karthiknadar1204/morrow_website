@@ -22,6 +22,10 @@ test("the public demo identifies the app, alert limitations and planned price in
     (await page.locator('script[type="application/ld+json"]').textContent())!,
   );
   expect(schema.alternateName).toBe("Morrow for Mac");
+  if (siteOrigin) {
+    expect(schema.screenshot).toBe(siteOrigin + "/calendar.png");
+    expect(schema.softwareHelp.url).toBe(siteOrigin + "/support");
+  }
   expect(schema.description).toContain("private preview");
   expect(schema.offers).toBeUndefined();
   const plain = await (await request.get("/index.md")).text();
@@ -164,6 +168,8 @@ test("article metadata matches visible guides only on indexable builds", async (
       "@type": "Article",
       headline: await page.locator("main h1").innerText(),
       author: { "@type": "Organization", name: "Morrow" },
+      mentions: { "@id": siteOrigin + "/#app", name: "Morrow for Mac" },
+      isPartOf: { "@id": siteOrigin + "/#website" },
       url,
     });
     expect(article.mainEntityOfPage?.["@id"] ?? article.mainEntityOfPage).toBe(
@@ -187,5 +193,89 @@ test("article metadata matches visible guides only on indexable builds", async (
     await expect(
       page.locator('script[type="application/ld+json"]'),
     ).toHaveCount(0);
+  }
+});
+
+test("a visitor can resolve a sample conflict and compare dates without calendar access", async ({
+  page,
+  request,
+}) => {
+  await page.goto("/");
+  const destination = "/morrow#calendar-conflict";
+  await page
+    .getByRole("link", { name: "Try a scheduling conflict with two calendars" })
+    .click();
+  await expect(page).toHaveURL(destination);
+  const sample = page.getByRole("figure", { name: "Sample calendar conflict" });
+  const summary = sample.getByRole("status");
+  const book = (name: string) =>
+    sample.getByRole("button", { name, exact: true });
+  const invites: string[] = [];
+  page.on("request", (r) => {
+    if (
+      r.method() !== "GET" ||
+      new URL(r.url()).host !== new URL(page.url()).host
+    )
+      invites.push(r.url());
+  });
+  await expect(sample).toBeVisible();
+  await expect(summary).toContainText("15 min overlap");
+  await expect(summary).toContainText("19:30–20:00");
+  await book("09:45").press("Enter");
+  await expect(summary).toContainText("20:15–20:45");
+  await expect(summary).toContainText("Guest availability unknown");
+  await book("Jul 15").click();
+  await expect(book("09:45")).toHaveAttribute("aria-pressed", "true");
+  await expect(summary).toContainText("19:15–19:45");
+  await book("10:00").click();
+  await expect(summary).toContainText("19:30–20:00");
+  await book("10:15").click();
+  await expect(summary).toContainText("19:45–20:15");
+  await book("09:00").click();
+  await expect(summary).toContainText("15 min overlap");
+  expect(invites).toEqual([]);
+  for (const path of ["/index.md", "/morrow-vs-meetingbar.md"]) {
+    expect(await (await request.get(path)).text()).toContain(destination);
+  }
+});
+
+test("the scheduling and recovery instructions remain available without JavaScript", async ({
+  browser,
+  baseURL,
+  request,
+}) => {
+  const page = await browser.newPage({
+    javaScriptEnabled: false,
+    baseURL,
+    viewport: { width: 320, height: 780 },
+  });
+  try {
+    await page.goto("/morrow#calendar-conflict");
+    const example = page.locator("#calendar-conflict");
+    await expect(example).toContainText("09:45, 10:00 and 10:15");
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBeLessThanOrEqual(320);
+    const content = await (await request.get("/morrow.md")).text();
+    for (const el of await example.locator("h2, p, li").all())
+      expect(content).toContain(await el.innerText());
+    await page
+      .getByRole("link", {
+        name: "Find a missing Meet link without creating a duplicate",
+      })
+      .click();
+    await expect(page).toHaveURL("/support#missing-meet-link");
+    const link = page.locator("#missing-meet-link");
+    const support = await (await request.get("/support.md")).text();
+    for (const instruction of [
+      "Check original request",
+      "Check Meet link status",
+      "Retry Meet link only",
+    ]) {
+      await expect(link).toContainText(instruction);
+      expect(support).toContain(instruction);
+    }
+  } finally {
+    await page.close();
   }
 });

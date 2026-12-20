@@ -62,6 +62,32 @@ test("only known referral hosts and unambiguous landing tags identify an assista
   ).toEqual({});
 });
 
+test("publisher referrals retain only recognized names and take priority over tags", () => {
+  const tagged = "https://meetmorrow.space/?utm_source=launchfree.io";
+  const referral = (name: string) => ({
+    campaign_source: name,
+    campaign_medium: "referral",
+  });
+  expect(acquisitionSource("", tagged)).toEqual(referral("launchfree.io"));
+  expect(
+    acquisitionSource(
+      "https://www.macstories.net/reviews/private?subscriber=probe",
+      tagged,
+    ),
+  ).toEqual(referral("macstories.net"));
+  expect(
+    acquisitionSource(
+      "https://launchfree.io/listings/morrow",
+      "https://meetmorrow.space/?utm_source=chatgpt",
+    ),
+  ).toEqual(referral("launchfree.io"));
+  expect(
+    acquisitionSource("https://macstories.net.evil.example/", tagged),
+  ).toEqual({});
+  expect(acquisitionSource("", tagged + "@example.org")).toEqual({});
+  expect(acquisitionSource("", tagged + "&utm_source=claude")).toEqual({});
+});
+
 test("discovery uses a closed vocabulary and requires active measurement", () => {
   for (const [answer, category] of [
     ["Chat GPT suggested it", "chatgpt"],
@@ -71,6 +97,9 @@ test("discovery uses a closed vocabulary and requires active measurement", () =>
     ["PerplexityAI", "perplexity"],
     ["Bing Copilot", "copilot"],
     ["Google search", "google"],
+    ["LaunchFree.io", "directory"],
+    ["MacStories", "publication"],
+    ["Reddit and Product Hunt", "multiple"],
     ["Bing.com", "bing"],
     ["r/macapps on Reddit", "reddit"],
     ["YouTube", "youtube"],

@@ -21,6 +21,7 @@ import {
   siteOrigin,
 } from "@/lib/product";
 import { metadataFor } from "@/lib/pages";
+import { conflictExample } from "@/lib/guides";
 
 export const metadata = metadataFor("");
 
@@ -31,7 +32,7 @@ function Hero() {
       <div className="intro wrap" id="main">
         <div className="pitch">
           <div className="mac-label">
-            <Mac size={15} /> macOS · Private preview
+            <Mac size={15} /> Morrow for Mac · Private preview
           </div>
           <h1>
             Your meetings,
@@ -133,6 +134,9 @@ function Highlights() {
         <Link className="productLink" href="/morrow">
           How to use Morrow for Mac <ArrowUpRight size={16} />
         </Link>
+        <Link className="productLink" href={conflictExample[1]}>
+          {conflictExample[0]} <ArrowUpRight size={16} />
+        </Link>
         <Link className="productLink" href="/google-meet-wrong-account">
           Meet opening the wrong account? <ArrowUpRight size={16} />
         </Link>
@@ -214,6 +218,11 @@ export default function Home() {
               ? {
                   "@id": siteOrigin + "/#app",
                   url: siteOrigin + "/",
+                  screenshot: siteOrigin + "/calendar.png",
+                  softwareHelp: {
+                    "@type": "WebPage",
+                    url: siteOrigin + "/support",
+                  },
                   mainEntityOfPage: {
                     "@type": "WebPage",
                     "@id": siteOrigin + "/",

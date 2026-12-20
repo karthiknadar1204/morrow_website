@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { guides } from "./guides";
+import { conflictExample, guides } from "./guides";
 import {
   product,
   features,
@@ -16,6 +16,7 @@ export const pages = {
       {
         heading: product.headline,
         body: "Try the interactive preview with sample meetings, browse the calendar and explore saved links.",
+        links: [conflictExample],
       },
       ...features.map(({ title, text }) => ({ heading: title, body: text })),
       {

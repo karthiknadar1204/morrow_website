@@ -16,6 +16,25 @@ const assistants = new Map([
   ["copilot.microsoft.com", "copilot.microsoft.com"],
 ]);
 
+const publishers = new Set([
+  "launchfree.io",
+  "macmenubar.com",
+  "alternativeto.net",
+  "macguild.com",
+  "macworthy.com",
+  "scrolllaunch.com",
+  "launchllama.co",
+  "tools.launchllama.co",
+  "producthunt.com",
+  "macstories.net",
+  "tidbits.com",
+  "9to5mac.com",
+  "macworld.com",
+  "tomsguide.com",
+  "youtube.com",
+  "reddit.com",
+]);
+
 const assistantTags = new Map([
   ...assistants,
   ["chatgpt", "chatgpt.com"],
@@ -40,6 +59,8 @@ export function acquisitionSource(referrer: string, landing: string) {
     const assistant = assistants.get(host);
     if (assistant)
       return { campaign_source: assistant, campaign_medium: "referral" };
+    if (publishers.has(host))
+      return { campaign_source: host, campaign_medium: "referral" };
     return {};
   }
 
@@ -49,8 +70,11 @@ export function acquisitionSource(referrer: string, landing: string) {
   const tags = url.searchParams.getAll("utm_source");
   if (tags.length !== 1) return {};
   const tag = tags[0].toLowerCase();
+  const host = tag.replace(/^www\./, "");
+  if (publishers.has(host))
+    return { campaign_source: host, campaign_medium: "referral" };
   const source = tag.startsWith("www.")
-    ? assistants.get(tag.slice(4))
+    ? assistants.get(host)
     : assistantTags.get(tag);
   return source ? { campaign_source: source, campaign_medium: "referral" } : {};
 }
@@ -65,6 +89,11 @@ const discoverySources = [
   ["bing", /\bbing\b/],
   ["reddit", /\breddit\b/],
   ["youtube", /\b(you\s?tube|youtu\.be)\b/],
+  [
+    "directory",
+    /\b(launchfree|macmenubar|macguild|macworthy|scrolllaunch|launch ?llama|alternativeto|product ?hunt)\b/,
+  ],
+  ["publication", /\b(macstories|tidbits|9to5mac|macworld|tom['’]?s guide)\b/],
   [
     "social",
     /\b(twitter|x\.com|instagram|tiktok|facebook|linkedin|bluesky|threads|social media)\b|^x$/,

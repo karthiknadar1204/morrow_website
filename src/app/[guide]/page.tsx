@@ -4,6 +4,7 @@ import Image from "next/image";
 import { ArrowLeft, ArrowUpRight } from "lucide-react";
 import { LicenseLink } from "@/components/analytics";
 import { Header } from "@/components/chrome";
+import { ConflictExample } from "@/components/conflict-example";
 import { articles, guides, type Section } from "@/lib/guides";
 import { metadataFor } from "@/lib/pages";
 import {
@@ -55,6 +56,13 @@ export default async function GuidePage(props: Props) {
               "@type": "Article",
               headline: guide.title,
               description: guide.description,
+              isPartOf: { "@id": siteOrigin + "/#website" },
+              mentions: {
+                "@id": siteOrigin + "/#app",
+                "@type": "SoftwareApplication",
+                name: "Morrow for Mac",
+                url: siteOrigin + "/",
+              },
               author: {
                 "@type": "Organization",
                 name: "Morrow",
@@ -84,6 +92,7 @@ export default async function GuidePage(props: Props) {
           <section key={heading} id={id}>
             <h2>{heading}</h2>
             <p>{body}</p>
+            {id === "calendar-conflict" && <ConflictExample />}
             {key === "morrow" && id === "connect" && (
               <div className="calendarShot">
                 <Image

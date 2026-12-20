@@ -27,6 +27,10 @@ const comparisonGuide = [
   "Compare Morrow and MeetingBar for Mac",
   "/morrow-vs-meetingbar",
 ] as const;
+export const conflictExample = [
+  "Try a scheduling conflict with two calendars",
+  "/morrow#calendar-conflict",
+] as const;
 
 export const articles = {
   ...calendarGuides,
@@ -39,7 +43,7 @@ export const articles = {
       {
         id: "google-calendar",
         heading: "Send a Google Meet invite from Google Calendar",
-        body: "You can schedule a call in advance in your browser. Use the Google account that should organize the meeting. You don’t need to install a Mac app.",
+        body: "Use Google Calendar in a browser to send an invitation today. To see how Morrow for Mac handles an overlap before you send, try the example with two sample calendars below.",
         steps: [
           "Open Google Calendar and choose Create → Event. Enter the title, date, time and time zone.",
           "Choose Add Google Meet video conferencing if a link isn’t already attached. Add the guests’ email addresses and check the calendar name.",
@@ -47,6 +51,7 @@ export const articles = {
         ],
         links: [
           ["Open Google Calendar", "https://calendar.google.com/"],
+          conflictExample,
           [
             "Google’s instructions for scheduling a video meeting",
             "https://support.google.com/meet/answer/9302870?hl=en",
@@ -67,10 +72,10 @@ export const articles = {
         id: "invite-guests",
         body: "For a 30-minute design review with two colleagues, start with the Google account that should host the call. You’ll need permission to edit events on a calendar you own.",
         steps: [
-          "In Calendar, choose a day and click Schedule. Select your work calendar, enter Design review, and set the start time and duration.",
+          "In Calendar, choose a day and click Schedule. Enter Design review. Under Calendar, pick a Google calendar you own that supports Meet. Set Starts, Ends and Time zone.",
           "Turn on Create a Google Meet link. In More options, enter the two guest email addresses separated by a comma.",
           "Verify the addresses and turn on “I reviewed these guests and want Google to send invitations or updates” in More options. Even during testing, real guests can receive invitations.",
-          "Choose Check calendars and review. Check the calendar, time zone and conflicts. Click Create event when you’re ready to ask Google to send the invitations.",
+          "Choose Check calendars and review. Resolve any overlap, then choose Continue to review. Check the calendar, time zone and guests before you click Create event.",
           "After saving, open the event in Google Calendar to check the Meet link and guest list. A successful request doesn’t confirm delivery to each guest.",
         ],
         links: [
@@ -81,9 +86,33 @@ export const articles = {
         ],
       },
       {
+        id: "calendar-conflict",
+        heading:
+          "Can I check work and personal calendars before sending a Meet invite?",
+        body: "Yes. In Morrow for Mac, select both calendars in Settings → Calendars. Choose Work as the host for a 09:00–09:30 call. A personal appointment from 09:15 to 09:45 blocks the last 15 minutes. The first clear start is 09:45. Adding someone as a guest doesn’t give you access to their calendar.",
+        steps: [
+          "In this example, both calendars are otherwise clear. Under Other times in selected calendars, Morrow offers 09:45, 10:00 and 10:15. It keeps the 30-minute duration and checks the calendars again when you pick a time.",
+          "At 09:45 in New York, the call starts at 20:15 in Kolkata on January 15, 2027 and 19:15 on July 15, 2027. New York changes its clocks between those dates.",
+          "If Morrow can’t check a selected calendar, verify it before continuing. Schedule anyway takes you to review. Only Create event submits the new meeting.",
+        ],
+        links: [
+          ["Compare local start times in Morrow", "/morrow#compare-times"],
+          [
+            "Check which account will open the link",
+            "/google-meet-wrong-account#default-profile",
+          ],
+        ],
+      },
+      {
         id: "invitation-check",
         heading: "How to check whether a guest received the event",
         body: "Ask the guest to open Google Calendar under the invited address and check the event time and organizer. In a November 24, 2026 test, we used a development build of Morrow to schedule a real Google Meet with a second Google account. The guest calendar showed the event, and we verified an edit. This check covered the calendar entry. Email delivery and attendance were outside the test.",
+        links: [
+          [
+            "Find a missing Meet link without creating a duplicate",
+            "/support#missing-meet-link",
+          ],
+        ],
       },
       {
         heading: "Check two calendars and compare time zones",
@@ -275,6 +304,7 @@ export const articles = {
             "/google-meet-wrong-account#one-room",
           ],
           ["Schedule a meeting with guests", "/morrow#invite-guests"],
+          conflictExample,
         ],
       },
       {
@@ -304,6 +334,18 @@ export const guides = {
         heading: "Where can I download Morrow?",
         body: "The Mac app is in private testing. There’s no public download yet. The website demo uses sample meetings and works without connecting a calendar.",
         links: [["Try the sample meetings", "/#main"]],
+      },
+      {
+        id: "missing-meet-link",
+        heading:
+          "Google saved my event without a Meet link. Should I create it again?",
+        body: "Check the original event first. Google Calendar can save the event while the Meet link is still pending. In Morrow, check Calendar, Call and Invitations separately on the result screen.",
+        steps: [
+          "If you’re unsure whether the event was saved, choose Check original request and look for the event on the organizer’s calendar.",
+          "If the event exists and the conference is pending, choose Check Meet link status.",
+          "If Morrow confirms the link failed and offers Retry Meet link only, use it to repair the existing event. Reopen the event in Google Calendar to verify the link before sharing it.",
+        ],
+        links: [["Check a guest’s calendar entry", "/morrow#invitation-check"]],
       },
       {
         id: "meet-for-mac",
@@ -402,7 +444,7 @@ export const guides = {
       {
         id: "website-analytics",
         heading: "Optional website analytics",
-        body: "If you choose Allow, Google Analytics uses cookies to count visits, sample meeting joins and clicks to view license pricing. Google receives the public page address without query parameters or fragments, a cookie identifier and browser and device information. We recognize a limited set of search and AI services from the referring site or an AI link tag and share only the service name and channel. Advertising features are off. We send no Mac app, calendar, meeting or checkout details to Analytics. This browser stores your choice. To stop collection and clear the analytics cookies, open Analytics settings in the footer and choose Decline.",
+        body: "If you choose Allow, Google Analytics uses cookies to count visits, sample meeting joins and clicks to view license pricing. Google receives the public page address without query parameters or fragments, a cookie identifier and browser and device information. For a limited set of search engines, AI services, directories, publications and communities, we recognize the referring site or a source tag. We share only the source name and channel, without the referring page address. Advertising features are off. We send no Mac app, calendar, meeting or checkout details to Analytics. This browser stores your choice. To stop collection and clear the analytics cookies, open Analytics settings in the footer and choose Decline.",
       },
       {
         id: "demo-feedback",
