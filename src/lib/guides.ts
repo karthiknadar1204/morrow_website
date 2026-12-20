@@ -91,7 +91,7 @@ export const guides = {
   "google-meet-wrong-account": {
     title: "Google Meet opening in the wrong account on Mac?",
     description:
-      "Open the invitation in a Chrome profile signed in to the invited Google account. Check the email on Meet before joining. You can do this without installing Morrow.",
+      "Open the Meet link in the Chrome profile for the invited Google account. Check your email on the join screen. No Morrow installation is required.",
     sections: [
       {
         heading: "Switch accounts for this call",
@@ -161,7 +161,7 @@ export const guides = {
   "morrow-vs-meetingbar": {
     title: "Morrow vs MeetingBar for Mac",
     description:
-      "Choose MeetingBar if you need a free menu bar app today or join calls across several services. Consider Morrow’s private preview if you schedule Google Meet calls with guests and switch between Chrome profiles.",
+      "MeetingBar is free for joining calls across services. Morrow’s private Mac preview lets you schedule Google Meet calls and choose a Chrome profile.",
     sections: [
       {
         heading: "When should you keep MeetingBar?",
@@ -311,8 +311,13 @@ export const guides = {
   privacy: {
     title: "Privacy policy",
     description:
-      "How Morrow handles your calendar, connected accounts and license during the preview.",
+      "How Morrow handles your calendar, connected accounts, license and optional website analytics.",
     sections: [
+      {
+        id: "website-analytics",
+        heading: "Optional website analytics",
+        body: "If you choose Allow, Google Analytics uses cookies to count visits, sample meeting joins and clicks to view license pricing. Google receives the public page address without query parameters or fragments, a cookie identifier and browser and device information. For visits from recognized search or AI services, we report the service name and channel without the referring page address. Advertising features are off. We send no Mac app, calendar, meeting or checkout details to Analytics. This browser stores your choice. To stop collection and clear the analytics cookies, open Analytics settings in the footer and choose Decline.",
+      },
       {
         heading: "On your Mac",
         body: "Morrow keeps calendar copies, hidden events, drafts and saved links on your Mac. It stores preferences in macOS settings and keeps Google access tokens and license details in separate Keychain entries. There’s no Morrow account or cloud profile.",

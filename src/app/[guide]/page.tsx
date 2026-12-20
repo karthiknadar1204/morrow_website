@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowLeft, ArrowUpRight } from "lucide-react";
+import { LicenseLink } from "@/components/analytics";
 import { Header } from "@/components/chrome";
 import { guides, type Section } from "@/lib/guides";
 import { metadataFor } from "@/lib/pages";
@@ -92,9 +93,9 @@ export default async function GuidePage(props: Props) {
           </section>
         ))}
         {key === "morrow" && (
-          <Link href="/#pricing">
+          <LicenseLink href="/#pricing">
             View pricing and test checkout <ArrowUpRight size={15} />
-          </Link>
+          </LicenseLink>
         )}
         {key === "privacy" && (
           <a href={googlePolicy}>

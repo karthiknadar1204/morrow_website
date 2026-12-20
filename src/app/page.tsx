@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+import { LicenseLink } from "@/components/analytics";
 import { Header } from "@/components/chrome";
 import { Bloom, Mac, Meet } from "@/components/marks";
 import { Demo, Walkthrough } from "@/components/preview";
@@ -39,9 +40,9 @@ function Hero() {
           </h1>
           <p>{product.description}</p>
           <div className="actions">
-            <a className="button primary" href="#pricing">
+            <LicenseLink className="button primary" href="#pricing">
               View license <span className="priceTag">{product.price}</span>
-            </a>
+            </LicenseLink>
             <Walkthrough />
           </div>
           <small>{product.license}</small>
@@ -62,7 +63,7 @@ function Highlights() {
       <div className="highlights">
         {features.map(({ title, text }, index) => (
           <article key={title}>
-            <div className="visual" aria-hidden="true">
+            <div className="visual" aria-hidden={index !== 1}>
               {index === 0 ? (
                 <div className="notice">
                   <Bloom size={30} />
@@ -77,7 +78,7 @@ function Highlights() {
               ) : index === 1 ? (
                 <Image
                   src="/calendar.png"
-                  alt=""
+                  alt="Morrow’s monthly calendar with dots marking days that have meetings"
                   width={864}
                   height={1454}
                   sizes="300px"

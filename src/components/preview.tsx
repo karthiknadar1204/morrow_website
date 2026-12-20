@@ -27,6 +27,7 @@ import {
 } from "lucide-react";
 import { Bloom, Meet } from "./marks";
 import { features } from "@/lib/product";
+import { track } from "@/lib/analytics";
 
 const meetings = [
   {
@@ -178,6 +179,11 @@ function Popover({
     setJoined(false);
     setMeeting(n);
   }
+  function join() {
+    setMeeting(meeting ?? 0);
+    setJoined(true);
+    track("demo_complete");
+  }
   return (
     <div
       className="desktop"
@@ -310,7 +316,7 @@ function Popover({
                   <People names={current.people} />
                   <button
                     className="smallAction"
-                    onClick={() => setJoined(true)}
+                    onClick={join}
                     disabled={joined}
                   >
                     {joined ? (
@@ -365,13 +371,7 @@ function Popover({
                   </p>
                   <People names={current.people} />
                   <div className="actionRow">
-                    <button
-                      className="smallAction"
-                      onClick={() => {
-                        detail(0);
-                        setJoined(true);
-                      }}
-                    >
+                    <button className="smallAction" onClick={join}>
                       <ArrowUpRight /> Join meeting
                     </button>
                     <button onClick={() => detail(0)}>Details</button>

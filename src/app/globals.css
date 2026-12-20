@@ -120,13 +120,15 @@ nav {
   left: 50%;
   transform: translateX(-50%);
 }
-nav a {
+nav a,
+.analyticsSettings {
   font-size: 14px;
   letter-spacing: -0.015em;
   font-weight: 510;
   padding-block: 10px;
 }
 nav a:hover,
+.analyticsSettings:hover,
 .guide a:hover,
 .section a:hover,
 .purchase a:not(.button):hover {
@@ -610,6 +612,61 @@ footer .wordmark svg {
 }
 footer small {
   font-size: 13px;
+}
+.analyticsChoice {
+  position: fixed;
+  z-index: 3;
+  bottom: max(14px, env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(680px, 94%);
+  max-height: 60svh;
+  overflow: auto;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  box-shadow: 0 5px 28px #17253b21;
+  padding: 16px 18px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.analyticsChoice a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  padding-block: 0;
+}
+.analyticsChoice div {
+  display: flex;
+  gap: 8px;
+}
+.analyticsChoice button {
+  min-width: 84px;
+  flex: 1;
+  min-height: 42px;
+  border-radius: 100px;
+  background: #efedff;
+  color: #4b399d;
+  font-weight: 560;
+}
+.analyticsChoice button:hover {
+  background: #e2ddff;
+}
+footer:has(.analyticsChoice) {
+  padding-bottom: 145px;
+}
+@media (max-width: 620px) {
+  .analyticsChoice {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+  footer:has(.analyticsChoice) {
+    padding-bottom: 230px;
+  }
 }
 .guide {
   background: linear-gradient(#d7ebff, white 440px);
