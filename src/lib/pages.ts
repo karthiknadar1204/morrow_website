@@ -1,6 +1,12 @@
 import type { Metadata } from "next";
 import { guides } from "./guides";
-import { product, features, questions, siteOrigin } from "./product";
+import {
+  product,
+  features,
+  googleAccess,
+  questions,
+  siteOrigin,
+} from "./product";
 
 export const pages = {
   "": {
@@ -20,12 +26,13 @@ export const pages = {
         heading: "Need a link right now?",
         body: "Create a Google Meet link from the menu bar, without adding a calendar event.",
       },
+      googleAccess,
       {
         heading: "Pricing",
         body: [
           product.price,
           "USD.",
-          product.license,
+          ...product.benefits.map((benefit) => benefit + "."),
           product.compatibility + ".",
           product.availability,
         ].join(" "),
@@ -41,7 +48,9 @@ export const paths = Object.keys(pages) as PageKey[];
 export function metadataFor(key: PageKey): Metadata {
   const page = pages[key];
   return {
-    title: key ? page.title : { absolute: page.title },
+    title: page.title.includes(product.name)
+      ? { absolute: page.title }
+      : page.title,
     description: page.description,
     alternates: {
       canonical: siteOrigin ? "/" + key : undefined,

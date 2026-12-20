@@ -4,6 +4,7 @@ import {
   Bookmark,
   Check,
   Plus,
+  ShieldCheck,
   Video,
 } from "lucide-react";
 import Image from "next/image";
@@ -11,7 +12,13 @@ import Link from "next/link";
 import { Header } from "@/components/chrome";
 import { Bloom, Mac, Meet } from "@/components/marks";
 import { Demo, Walkthrough } from "@/components/preview";
-import { features, product, questions, siteOrigin } from "@/lib/product";
+import {
+  features,
+  googleAccess,
+  product,
+  questions,
+  siteOrigin,
+} from "@/lib/product";
 import { metadataFor } from "@/lib/pages";
 
 export const metadata = metadataFor("");
@@ -23,7 +30,7 @@ function Hero() {
       <div className="intro wrap" id="main">
         <div className="pitch">
           <div className="mac-label">
-            <Mac size={15} /> Made for macOS
+            <Mac size={15} /> macOS · Private preview
           </div>
           <h1>
             Your meetings,
@@ -111,6 +118,13 @@ function Highlights() {
             calendar event.
           </p>
         </div>
+        <div className="googleAccess">
+          <ShieldCheck />
+          <strong>{googleAccess.heading}</strong>
+          <p>
+            {googleAccess.body} <Link href="/privacy">Privacy policy</Link>
+          </p>
+        </div>
       </div>
       <Link className="productLink" href="/morrow">
         How to use Morrow for Mac <ArrowUpRight size={16} />
@@ -125,9 +139,9 @@ function Pricing() {
       <div>
         <div className="kicker">Pricing</div>
         <h2>
-          Pay once.
+          One license.
           <br />
-          <em>Keep it for life.</em>
+          <em>Two Macs.</em>
         </h2>
         <p>{product.compatibility}</p>
         <Link href="/license">
@@ -142,11 +156,7 @@ function Pricing() {
           {product.price} <small>USD · one time</small>
         </div>
         <ul>
-          {[
-            "Two active Macs per license",
-            "All features, no subscription",
-            "Up to 30 days offline after verification",
-          ].map((item) => (
+          {product.benefits.map((item) => (
             <li key={item}>
               <Check />
               {item}

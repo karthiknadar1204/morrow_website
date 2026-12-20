@@ -8,10 +8,23 @@ export const product = {
   checkout:
     "https://test.checkout.dodopayments.com/buy/pdt_0NuPAitW0XquweQCvvAcV?quantity=1",
   license: "One payment. Two Macs. No subscription.",
+  benefits: [
+    "Two active Macs per license",
+    "No expiry or subscription",
+    "Up to 30 days offline after verification",
+  ],
   compatibility: "macOS 14 Sonoma or later",
   availability:
     "Morrow is in testing. Checkout uses test cards only. No real charges or public downloads yet.",
 };
+
+export const googleAccess = {
+  heading: "How Morrow uses Google",
+  body: "Connect Google to see events from your selected calendars and check for conflicts. Morrow uses your account email to show which account is connected. You can separately allow it to create Google Meet links and manage events on calendars you own.",
+};
+
+export const googlePolicy =
+  "https://developers.google.com/terms/api-services-user-data-policy";
 
 export const features = [
   {
@@ -35,7 +48,7 @@ export const questions = [
   ],
   [
     "Which video calls can I create?",
-    "This version supports Google Meet. Create an instant link or schedule a call on a connected Google calendar. Guests receive invitations when you confirm the scheduled event.",
+    "This version supports Google Meet. Create an instant link or schedule a call on a Google calendar you own. If you add guests and confirm invitations, Morrow asks Google Calendar to send them.",
   ],
   [
     "Do I need a Morrow account?",
@@ -56,7 +69,10 @@ export const questions = [
   ],
 ];
 
-export const siteOrigin = process.env.SITE_URL
-  ? new URL(process.env.SITE_URL).origin
-  : "";
-export const supportEmail = process.env.SUPPORT_EMAIL || "";
+const publicBuild =
+  !process.env.VERCEL_ENV || process.env.VERCEL_ENV === "production";
+export const siteOrigin =
+  publicBuild && process.env.SITE_URL
+    ? new URL(process.env.SITE_URL).origin
+    : "";
+export const supportEmail = process.env.SUPPORT_EMAIL?.trim() || "";

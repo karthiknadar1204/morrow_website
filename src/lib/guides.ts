@@ -2,21 +2,21 @@ import { product } from "./product";
 
 export const guides = {
   morrow: {
-    title: "Google Meet from your Mac menu bar",
+    title: "Schedule Google Meet from your Mac menu bar",
     description:
-      "Start a call now or schedule one for later with Morrow for Mac. The calendar below shows the menu-bar app with sample dates.",
+      "In Morrow, choose Calendar → Schedule to add a Google Meet link to an event on a Google calendar you own. Choose Start a call for a link without an event or invitations.",
     sections: [
       {
         heading: "Connect a calendar",
-        body: "Open Morrow from the menu bar. In Settings → Accounts, connect Google and choose the calendars you want to see. During the preview, Google access is limited to approved testers. You can also use the calendars already on your Mac to find existing calls.",
+        body: "Open Morrow from the menu bar. In Settings → Accounts, choose Add Google connection and select your calendars. During the preview, Google access is limited to approved testers. You can also use the calendars already on your Mac to find existing calls.",
+      },
+      {
+        heading: "Schedule a Google Meet with guests",
+        body: "Choose a day in Calendar and click Schedule. Select a Google calendar you own, set the time and turn on Create a Google Meet link. The selected calendar determines the host. In More options, enter guest email addresses separated by commas. Choose Check calendars and review, check for conflicts and confirm the invitations before saving. Google Calendar adds the link to the event and handles the invitations.",
       },
       {
         heading: "Start an instant call",
         body: "In Meetings, choose Start a call and select the Google account that should host the call. If prompted, choose Enable Meet creation and allow access in your browser. Choose Create Google Meet, then copy the link to share it. An instant link sends no invitations and adds nothing to your calendar.",
-      },
-      {
-        heading: "Schedule a meeting with guests",
-        body: "Choose a day in Calendar and click Schedule. Select a Google calendar you own, set the time and turn on Create a Google Meet link. The selected calendar determines the host. In More options, enter guest email addresses separated by commas. Choose Check calendars and review, check for conflicts and confirm the invitations before saving.",
       },
       {
         heading: "Keep a regular meeting handy",
@@ -70,15 +70,15 @@ export const guides = {
       },
       {
         heading: "Connecting Google",
-        body: "When you connect Google, Morrow uses your account ID and email to distinguish accounts. It requests permission to read your calendar list and events so you can choose calendars, see upcoming meetings and check for conflicts. Your Mac communicates directly with Google.",
+        body: "Google access is optional. When you connect, Morrow uses your Google account ID and email to distinguish accounts. It reads your calendar list so you can select calendars. For those calendars, the app reads event details such as titles, times, recurrence, locations, notes, organizers, guest addresses and meeting links to show your agenda, check conflicts and open calls. Your Mac communicates directly with Google.",
       },
       {
         heading: "Making changes and inviting guests",
-        body: "Optional permissions let Morrow create, edit and delete events on calendars you own, and create and manage the Meet spaces it makes. When you confirm a change, Morrow sends the relevant event details and guest addresses to Google. Google handles invitations.",
+        body: "Separate permissions let Morrow create and manage the Google Meet spaces it makes and create, edit or delete events on calendars you own. When you confirm a change, Morrow sends the event details and any guest addresses to Google. Guests can see event details and meeting links in invitations. Opening a meeting passes its link to the selected browser.",
       },
       {
         heading: "How Google data is used",
-        body: "Morrow uses Google API data only for the calendar and meeting features you choose. It does not sell that data, use it for advertising or send it to Dodo Payments. Morrow’s use and transfer of Google API data follow the Google API Services User Data Policy, including its Limited Use requirements.",
+        body: "Morrow uses Google API data only for the calendar and meeting features you choose. It does not sell that data, use it for advertising or AI training, or send it to Dodo Payments. Morrow’s use and transfer of Google API data follow the Google API Services User Data Policy, including its Limited Use requirements.",
       },
       {
         heading: "Apple services and notifications",
@@ -89,8 +89,8 @@ export const guides = {
         body: "Dodo Payments hosts checkout and processes the email and billing details you enter. Morrow sends Dodo your key and a device label to activate a Mac, then uses the key and activation reference to check or release that activation. Use test payment details only during the preview.",
       },
       {
-        heading: "Disconnecting an account",
-        body: "In Settings → Accounts, choose Disconnect to remove that Google account’s credentials from this Mac. To withdraw access at Google too, choose Revoke at Google and disconnect. This may affect your other Macs. Events remain in Google, and the last local calendar copy stays on this Mac.",
+        heading: "Retention and disconnecting Google",
+        body: "Morrow keeps Google credentials in Keychain while you stay connected. In Settings → Accounts, choose Disconnect to remove that account’s credentials from this Mac. To withdraw access at Google too, choose Revoke at Google and disconnect. This may affect your other Macs. Events remain in Google. Disconnecting stops sync but leaves the last calendar copy, drafts and saved links on your Mac until removed.",
       },
       {
         heading: "Removing local copies",
@@ -147,7 +147,7 @@ export const guides = {
       },
       {
         heading: "How the two-Mac limit was tested",
-        body: "On December 19, 2026, we tested one new Morrow license through Dodo’s test API. Two activations succeeded. Dodo rejected the third, then accepted a replacement after one slot was released. We removed all test activations afterward. This check used simulated devices and no real charge.",
+        body: `On December 19, 2026, we activated a ${product.price} test key in a signed Mac test build and verified it again from Keychain. Using Dodo’s sandbox API with that key, we registered two simulated devices. Dodo rejected a third, then accepted a replacement after we freed a slot. We released the test activations afterward. No real payment was collected.`,
       },
       {
         heading: "Recover a slot",

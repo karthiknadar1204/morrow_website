@@ -5,7 +5,7 @@ import { ArrowLeft, ArrowUpRight } from "lucide-react";
 import { Header } from "@/components/chrome";
 import { guides } from "@/lib/guides";
 import { metadataFor } from "@/lib/pages";
-import { supportEmail } from "@/lib/product";
+import { googlePolicy, supportEmail } from "@/lib/product";
 
 export const dynamicParams = false;
 export function generateStaticParams() {
@@ -58,7 +58,7 @@ export default async function GuidePage(props: Props) {
           </Link>
         )}
         {key === "privacy" && (
-          <a href="https://developers.google.com/terms/api-services-user-data-policy">
+          <a href={googlePolicy}>
             Google API Services User Data Policy <ArrowUpRight size={15} />
           </a>
         )}

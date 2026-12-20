@@ -394,7 +394,7 @@ article:hover .visual > * {
 .extras {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 7%;
+  gap: 36px 7%;
   border-top: 1px solid var(--line);
   padding-top: 45px;
   margin-top: 55px;
@@ -405,6 +405,15 @@ article:hover .visual > * {
 }
 .extras strong {
   margin-top: 0;
+}
+.googleAccess {
+  grid-column: 1 / -1;
+}
+.googleAccess a,
+.guide a[href^="mailto:"] {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 .extras svg {
   position: absolute;
@@ -609,6 +618,10 @@ footer small {
 }
 .guide main > p {
   font-size: 20px;
+}
+.guide main a {
+  max-width: 100%;
+  overflow-wrap: anywhere;
 }
 .guide main > a:not(:first-child) {
   display: flex;

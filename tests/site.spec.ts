@@ -99,6 +99,7 @@ test("pricing exposes the dedicated Dodo test checkout only", async ({
   await expect(
     page.getByText("Activate this Mac", { exact: true }),
   ).toBeVisible();
+  await expect(page.getByText(/we activated a \$9\.00 test key/)).toBeVisible();
 });
 
 test("Morrow’s Mac guide links the native calendar to test pricing", async ({
@@ -108,12 +109,76 @@ test("Morrow’s Mac guide links the native calendar to test pricing", async ({
   await page.getByRole("link", { name: "How to use Morrow for Mac" }).click();
   await expect(page).toHaveURL(/\/morrow$/);
   await expect(page.getByRole("img", { name: /Calendar tab/ })).toBeVisible();
-  await expect(page.getByText("Schedule a meeting with guests")).toBeVisible();
+  await expect(
+    page.getByText("Schedule a Google Meet with guests"),
+  ).toBeVisible();
   await page
     .getByRole("link", { name: "View pricing and test checkout" })
     .click();
   await expect(page).toHaveURL(/\/#pricing$/);
   await expect(page.locator("#pricing")).toContainText("$9.00");
+});
+
+test("Google access, data retention and support are public before connection", async ({
+  page,
+  request,
+}) => {
+  await page.goto("/");
+  const access = page.locator(".googleAccess");
+  await expect(access).toContainText("calendars you own");
+  await access.getByRole("link", { name: "Privacy policy" }).click();
+  await expect(page).toHaveURL(/\/privacy$/);
+  await expect(page.getByText(/Limited Use requirements/)).toBeVisible();
+  await expect(page.getByText(/Revoke at Google and disconnect/)).toBeVisible();
+  const policy =
+    "https://developers.google.com/terms/api-services-user-data-policy";
+  await expect(
+    page.getByRole("link", { name: "Google API Services User Data Policy" }),
+  ).toHaveAttribute("href", policy);
+  expect(await (await request.get("/privacy.md")).text()).toContain(policy);
+  await page
+    .getByRole("main")
+    .getByRole("link", { name: "Morrow support" })
+    .click();
+  const email = process.env.SUPPORT_EMAIL?.trim();
+  const contact = page.locator('a[href^="mailto:"]');
+  if (email) {
+    await expect(contact).toHaveAttribute("href", "mailto:" + email);
+    expect(await (await request.get("/support.md")).text()).toContain(email);
+  } else {
+    await expect(contact).toHaveCount(0);
+    await expect(page.getByText(/reply to your invitation/)).toBeVisible();
+  }
+});
+
+test("Markdown respects Accept weights and never overwrites HTML", async ({
+  request,
+}) => {
+  for (const [accept, format] of [
+    ["text/markdown;q=0,text/html;q=1", "html"],
+    ["text/html;q=0.1,text/markdown;q=1", "markdown"],
+    ["text/markdown,text/html", "html"],
+    ["text/markdown;q=0", "html"],
+    ["text/markdown, */*;q=0.5", "markdown"],
+    ["*/*", "html"],
+  ]) {
+    const response = await request.get("/morrow", {
+      headers: { Accept: accept },
+    });
+    const headers = response.headers();
+    expect(headers["content-type"]).toContain("text/" + format);
+    if (format === "markdown") {
+      expect(headers["vary"]).toContain("Accept");
+      expect(headers["cache-control"]).toContain("no-store");
+      expect(headers["x-robots-tag"]).toContain("noindex");
+    } else {
+      expect(headers["x-robots-tag"]).toBeUndefined();
+    }
+  }
+  const alias = await request.get("/morrow", {
+    headers: { Host: "morrow-website-weld.vercel.app" },
+  });
+  expect(alias.headers()["x-robots-tag"]).toContain("noindex");
 });
 
 test("all public pages expose paired Markdown but private paths stay unavailable", async ({
@@ -139,7 +204,12 @@ test("all public pages expose paired Markdown but private paths stay unavailable
         await request.get(route, { headers: { Accept: "text/markdown" } })
       ).text(),
     ).toBe(text);
-    expect(text).not.toMatch(/dodo_(?:test|live)_|pdt_|bus_|@gmail.com/);
+    const contact = process.env.SUPPORT_EMAIL?.trim();
+    const copy =
+      name === "support" && contact ? text.replace(contact, "") : text;
+    expect(copy).not.toMatch(
+      /dodo_(?:test|live)_|pdt_|bus_|@gmail\.com|\${product/,
+    );
   }
   for (const path of [
     "/key.md",
@@ -248,8 +318,17 @@ test("indexing is restricted to configured public domains and approved routes", 
     "terms",
   ]) {
     await page.goto("/" + guide);
-    const origin = process.env.SITE_URL;
+    const preview =
+      process.env.VERCEL_ENV && process.env.VERCEL_ENV !== "production";
+    const origin =
+      !preview && process.env.SITE_URL
+        ? new URL(process.env.SITE_URL).origin
+        : "";
     if (origin) {
+      await expect(page.locator("meta[name=robots]")).toHaveAttribute(
+        "content",
+        "index, follow",
+      );
       await expect(page.locator("link[rel=canonical]")).toHaveAttribute(
         "href",
         guide ? new URL("/" + guide, origin).href : new URL(origin).origin,
@@ -259,6 +338,7 @@ test("indexing is restricted to configured public domains and approved routes", 
       );
       expect(robots).toContain("Sitemap: " + origin + "/sitemap.xml");
     } else {
+      await expect(page.locator("link[rel=canonical]")).toHaveCount(0);
       await expect(page.locator("meta[name=robots]")).toHaveAttribute(
         "content",
         /noindex/,

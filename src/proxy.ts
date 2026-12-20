@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { pages, paths } from "./lib/pages";
-import { siteOrigin, supportEmail } from "./lib/product";
+import { googlePolicy, siteOrigin, supportEmail } from "./lib/product";
 
 const link = (path: string) => siteOrigin + "/" + path;
 const links = paths
@@ -12,9 +12,30 @@ const links = paths
       link(key) +
       ") · [Markdown](" +
       link((key || "index") + ".md") +
-      ")",
+      ") — " +
+      pages[key].description,
   )
   .join("\n");
+
+function prefersMarkdown(accept: string | null) {
+  if (!accept) return false;
+  const weights = new Map<string, number>();
+  for (const entry of accept.toLowerCase().split(",")) {
+    const [type, ...parameters] = entry.trim().split(/\s*;\s*/);
+    const quality = parameters.find((parameter) => parameter.startsWith("q="));
+    const weight = quality ? Number(quality.slice(2)) : 1;
+    if (weight >= 0 && weight <= 1) {
+      weights.set(type, Math.max(weight, weights.get(type) ?? 0));
+    }
+  }
+  const html =
+    weights.get("text/html") ??
+    weights.get("text/*") ??
+    weights.get("*/*") ??
+    0;
+  return (weights.get("text/markdown") ?? 0) > html;
+}
+
 function plain(content: string, canonical?: string) {
   const response = new NextResponse(content + "\n", {
     headers: {
@@ -22,6 +43,7 @@ function plain(content: string, canonical?: string) {
         ? "text/markdown; charset=utf-8"
         : "text/plain; charset=utf-8",
       "X-Robots-Tag": "noindex, follow",
+      "Cache-Control": "no-store",
       Vary: "Accept",
     },
   });
@@ -42,9 +64,13 @@ export function proxy(request: NextRequest) {
       ...page.sections.map(
         ({ heading, body }) => "## " + heading + "\n\n" + body,
       ),
+      key === "privacy"
+        ? "[Google API Services User Data Policy](" + googlePolicy + ")"
+        : "",
       key === "support"
-        ? supportEmail ||
-          "For personal support, reply to your preview invitation."
+        ? "## Contact the team\n\n" +
+          (supportEmail ||
+            "For personal support, reply to your preview invitation.")
         : "",
       "## More from Morrow\n\n" + links,
     ]
@@ -65,15 +91,22 @@ export function proxy(request: NextRequest) {
       "[attribution]\nMorrow — cite the canonical page URL.\n\n[content]\n" +
         link("llms.txt"),
     );
-  const requested =
-    request.headers.get("accept")?.split(",")[0].trim().split(";")[0] ===
-    "text/markdown";
+  const requested = prefersMarkdown(request.headers.get("accept"));
   const key = paths.find(
     (k) => path === (k || "index") + ".md" || (requested && path === k),
   );
   if (key !== undefined) return plain(markdown(key), link(key));
   const response = NextResponse.next();
   response.headers.append("Vary", "Accept");
+  if (
+    request.headers
+      .get("host")
+      ?.split(":")[0]
+      .toLowerCase()
+      .endsWith(".vercel.app")
+  ) {
+    response.headers.set("X-Robots-Tag", "noindex, follow");
+  }
   return response;
 }
 export const config = {
