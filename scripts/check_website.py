@@ -5,7 +5,8 @@ from xml.etree import ElementTree
 
 HOST = "meetmorrow.space"
 ORIGIN = f"https://{HOST}"
-PAGES = ("/", "/morrow", "/support", "/license", "/privacy", "/terms")
+PAGES = ("/", "/morrow", "/google-meet-wrong-account", "/morrow-vs-meetingbar",
+         "/support", "/license", "/privacy", "/terms")
 CHECKOUT = "https://test.checkout.dodopayments.com/buy/pdt_0NuPAitW0XquweQCvvAcV?quantity=1"
 
 

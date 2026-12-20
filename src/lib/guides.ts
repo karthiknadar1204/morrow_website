@@ -1,30 +1,244 @@
 import { googleWarning, product } from "./product";
 
+export type Section = {
+  heading: string;
+  body: string;
+  id?: string;
+  steps?: readonly string[];
+  links?: readonly (readonly [label: string, href: string])[];
+  comparison?: readonly (readonly [
+    factor: string,
+    meetingBar: string,
+    morrow: string,
+  ])[];
+};
+
+const accountGuide = [
+  "Fix Google Meet opening in the wrong account",
+  "/google-meet-wrong-account",
+] as const;
+const comparisonGuide = [
+  "Compare Morrow and MeetingBar for Mac",
+  "/morrow-vs-meetingbar",
+] as const;
+
 export const guides = {
   morrow: {
     title: "Schedule Google Meet from your Mac menu bar",
     description:
-      "In Morrow, choose Calendar → Schedule to add a Google Meet link to an event on a Google calendar you own. Choose Start a call for a link without an event or invitations.",
+      "Choose Calendar → Schedule for an invitation with a Meet link. Choose Start a call for a link you can share yourself. Morrow for Mac is in private preview.",
     sections: [
       {
         heading: "Connect a calendar",
         body: `Open Morrow from the menu bar. In Settings → Accounts, choose Add Google connection and select your calendars. ${googleWarning} You can also find existing calls in the calendars already on your Mac.`,
+        links: [["How Morrow uses your calendar data", "/privacy"]],
       },
       {
         heading: "Schedule a Google Meet with guests",
-        body: "Choose a day in Calendar and click Schedule. Select a Google calendar you own, set the time and turn on Create a Google Meet link. The selected calendar determines the host. In More options, enter guest email addresses separated by commas. Choose Check calendars and review, check for conflicts and confirm the invitations before saving. Google Calendar adds the link to the event and handles the invitations.",
+        id: "invite-guests",
+        body: "For a 30-minute design review with two colleagues, start with the Google account that should host the call. You’ll need permission to edit events on a calendar you own.",
+        steps: [
+          "In Calendar, choose a day and click Schedule. Select your work calendar, enter Design review, and set the start time and duration.",
+          "Turn on Create a Google Meet link. In More options, enter the two guest email addresses separated by a comma.",
+          "Verify the addresses and turn on “I reviewed these guests and want Google to send invitations or updates” in More options. Even during testing, real guests can receive invitations.",
+          "Choose Check calendars and review. Check the calendar, time zone and conflicts. Click Create event when you’re ready to ask Google to send the invitations.",
+          "After saving, open the event in Google Calendar to check the Meet link and guest list. A successful request doesn’t confirm delivery to each guest.",
+        ],
+        links: [
+          [
+            "Schedule directly in Google Calendar without Morrow",
+            "https://support.google.com/meet/answer/9302870?hl=en",
+          ],
+        ],
+      },
+      {
+        heading: "Check two calendars and compare time zones",
+        id: "compare-times",
+        body: "Select both your work and personal calendars before checking a draft. If your proposed 09:00 review overlaps a personal appointment, choose a different time and check again. You’ll only see conflicts from calendars you can access and have selected.",
+        steps: [
+          "For a timed event, set the time zone to America/New_York. Choose Compare time zones and enter Asia/Kolkata.",
+          "At 09:00 in New York, the same meeting starts at 19:30 in Kolkata on January 15, 2027 and 18:30 on July 15, 2027. Check the date if a recurring call spans a clock change.",
+          "Choose Use this time to return to the draft. If you only see the event date, turn off All day before comparing start times.",
+        ],
       },
       {
         heading: "Start an instant call",
+        id: "instant-link",
         body: "In Meetings, choose Start a call and select the Google account that should host the call. If prompted, choose Enable Meet creation and allow access in your browser. Choose Create Google Meet, then copy the link to share it. An instant link sends no invitations and adds nothing to your calendar.",
       },
       {
+        heading: "Which account will I join with?",
+        body: "The calendar you select determines the host of a scheduled call. When you open the link, the browser has its own Google session. Check which account Meet shows before joining.",
+        links: [accountGuide],
+      },
+      {
         heading: "Keep a regular meeting handy",
-        body: "For a weekly check-in, choose Save as a room after creating a link. Give it a name and open it later from Saved links. The saved link stays on this Mac.",
+        body: "For a weekly check-in, choose Save as a room after creating a link. Give it a name and open it later from Saved links on this Mac. Saving a shortcut doesn’t extend the life of the Google Meet code. If it expires, ask the organizer for the current link or create a new one if you host the call.",
+        links: [
+          [
+            "When Google Meet codes expire",
+            "https://support.google.com/meet/answer/10710509?hl=en",
+          ],
+        ],
       },
       {
         heading: "Mac requirements and pricing",
         body: `Morrow requires ${product.compatibility}. A ${product.price} test license covers two active Macs and has no expiry. ${product.availability}`,
+        links: [comparisonGuide],
+      },
+    ],
+  },
+  "google-meet-wrong-account": {
+    title: "Google Meet opening in the wrong account on Mac?",
+    description:
+      "Open the invitation in a Chrome profile signed in to the invited Google account. Check the email on Meet before joining. You can do this without installing Morrow.",
+    sections: [
+      {
+        heading: "Switch accounts for this call",
+        id: "switch-now",
+        body: "If a work invitation opens under your personal email, leave the meeting preview open until you’ve found the original link.",
+        steps: [
+          "Copy the Meet link from the invitation. Check which email address received it.",
+          "In Chrome, click the profile picture in the toolbar. Choose your work profile, or add a profile if you usually share one browser window between accounts.",
+          "In that window, check the Google account at meet.google.com. Sign in with the invited address if needed. Paste the link into the address bar.",
+          "Check the account shown before you join. If the correct account still needs permission, ask the organizer to check the invitation and meeting access settings.",
+        ],
+        links: [
+          [
+            "Google’s guide to Chrome profiles",
+            "https://support.google.com/chrome/answer/2364824?hl=en",
+          ],
+          [
+            "Joining a Google Meet",
+            "https://support.google.com/meet/answer/9303069?hl=en",
+          ],
+        ],
+      },
+      {
+        heading: "Why changing calendars may not fix it",
+        body: "A calendar tells you where the event is saved. A Chrome profile opens a particular browser session. That session can contain several signed-in Google accounts. A profile named Work alone doesn’t guarantee which email Meet will use.",
+        links: [
+          [
+            "How Google handles multiple accounts",
+            "https://support.google.com/accounts/answer/1721977?hl=en",
+          ],
+        ],
+      },
+      {
+        heading: "Set a default browser in Morrow",
+        id: "default-profile",
+        body: "In the private Mac preview, Morrow can remember where to open a Meet link. It leaves Google sign-in to the browser. Safari uses its current session.",
+        steps: [
+          "Open Morrow → Settings → Destinations. Click Load browsers and Chrome profiles.",
+          "Under Default destination, select the work profile you checked above and click Save destination.",
+          "Open a meeting from Morrow and stop at the Meet preview. Check the email once before relying on the shortcut.",
+        ],
+      },
+      {
+        heading: "Use a different profile for one recurring call",
+        id: "one-room",
+        body: "Suppose you use a work profile by default and a personal profile for a weekly class. In Settings → Destinations, click Load browsers and Chrome profiles.",
+        steps: [
+          "In Settings → Link rules, enter a label such as Class. For Meet path, enter the slash and meeting code, such as /abc-defg-hij. Choose the personal destination and click Save Meet rule.",
+          "Use the code from your own invitation. A single slash matches every Meet call. Saving the same path again replaces that rule.",
+          "If a different browser still opens, check any saved destination for that room or event first. Those choices take priority over link rules. A specific meeting rule takes priority over the general rule.",
+          "To undo the change, choose Remove rule beside the class. To change the default, return to Destinations.",
+        ],
+      },
+      {
+        heading: "What if the profile disappears?",
+        body: "If the saved destination is unavailable, Morrow asks before using the default browser. Reload the profiles and pick a replacement, or choose Use default browser and check the account again. Changing this setting won’t change the meeting organizer.",
+        links: [
+          [
+            "Choose the host when scheduling a Google Meet",
+            "/morrow#invite-guests",
+          ],
+          comparisonGuide,
+        ],
+      },
+    ],
+  },
+  "morrow-vs-meetingbar": {
+    title: "Morrow vs MeetingBar for Mac",
+    description:
+      "Choose MeetingBar if you need a free menu bar app today or join calls across several services. Consider Morrow’s private preview if you schedule Google Meet calls with guests and switch between Chrome profiles.",
+    sections: [
+      {
+        heading: "When should you keep MeetingBar?",
+        body: "If your meetings are already on your calendar and you just need a reminder and a quick way to join, keep MeetingBar. Both apps cover that job. Morrow has no public download yet.",
+        comparison: [
+          [
+            "Availability",
+            "Free on the Mac App Store. macOS 12 or later.",
+            `Private preview. ${product.compatibility}.`,
+          ],
+          [
+            "Calendars",
+            "macOS Calendar or a direct Google Calendar connection.",
+            "Calendars on your Mac or direct Google connections. Select calendars for each account.",
+          ],
+          [
+            "Joining",
+            "Google Meet, Zoom, Teams and other services. Choose a browser or app per service.",
+            "Google Meet. Choose a browser or Chrome profile and save a rule for a particular Meet link.",
+          ],
+          [
+            "Creating a call",
+            "Start an ad hoc meeting with your preferred service.",
+            "Create a standalone Meet link or schedule an event with guests on a Google calendar you own.",
+          ],
+          [
+            "Reminders",
+            "Menu bar countdown, macOS notifications and full-screen reminders.",
+            "Menu bar countdown, configurable alerts, snooze and full-screen reminders.",
+          ],
+        ],
+        links: [
+          [
+            "MeetingBar features and calendar sources",
+            "https://github.com/leits/MeetingBar#features",
+          ],
+          [
+            "MeetingBar on the US Mac App Store",
+            "https://apps.apple.com/us/app/meetingbar/id1532419400?mt=12",
+          ],
+        ],
+      },
+      {
+        heading: "One person, one Mac, one year",
+        id: "price",
+        body: `For joining existing Meet invitations, MeetingBar costs $0 USD for the year. Its optional in-app purchases aren’t required for this task. Morrow’s test checkout shows ${product.price} USD once for up to two active Macs, with no expiry. It collects no money and gives you no public license. A paid first-year cost for Morrow is still unconfirmed.`,
+        links: [
+          ["Morrow preview license and device limits", "/license#two-macs"],
+        ],
+      },
+      {
+        heading: "Try the same invitation in each app",
+        body: "Use a single calendar event containing a Google Meet link. The test ends when the correct meeting opens under the intended Google account. You don’t need to join the call.",
+        steps: [
+          "In MeetingBar, connect the calendar that holds the event. Select a preferred browser for Google Meet. Open the event from the menu bar and check the account in the browser.",
+          "In the Morrow preview, connect the same calendar. In Settings → Destinations, click Load browsers and Chrome profiles. Choose your profile and click Save destination. Open the event from Meetings and check the same email.",
+          "If both work, keep your current setup. To test scheduling separately, create an event on your own calendar with Create a Google Meet link turned on and no guests. After saving, check the organizer and wait for the link to appear in Google Calendar.",
+        ],
+        links: [
+          [
+            "Set a Chrome profile for a single room",
+            "/google-meet-wrong-account#one-room",
+          ],
+          ["Schedule a meeting with guests", "/morrow#invite-guests"],
+        ],
+      },
+      {
+        heading: "How to try a switch safely",
+        body: "Leave the original calendar and app in place. Connect the same calendar separately and compare one upcoming event. Keep a private copy of your saved room links and recreate the shortcuts, browser choices and reminder settings you need. There’s no verified import for those preferences. Use alerts in one app at a time to avoid duplicates. To switch back, quit the new app and restore your original alerts.",
+      },
+      {
+        heading: "How we compared the apps",
+        body: "The Morrow team checked the US listing for MeetingBar 5.0.0 and its published documentation on December 20, 2026. We tested Morrow’s Mac browser routing with sample links and checked scheduling separately. We didn’t run a side-by-side live call or time either app. These examples describe documented workflows, and we’ll review them when pricing, access or features change.",
+        links: [
+          ["MeetingBar project website", "https://meetingbar.app/"],
+          ["Try Morrow’s sample meetings", "/#main"],
+        ],
       },
     ],
   },
@@ -36,10 +250,22 @@ export const guides = {
       {
         heading: "Where can I download Morrow?",
         body: "The Mac app is in private testing. There’s no public download yet. The website demo uses sample meetings and works without connecting a calendar.",
+        links: [
+          ["Try the sample meetings", "/#main"],
+          [
+            "Install Google’s own Meet web app",
+            "https://support.google.com/meet/answer/10708569?hl=en",
+          ],
+        ],
       },
       {
         heading: "Why does Google show an unverified app warning?",
         body: "Google has verified Morrow’s branding. The sensitive permissions Morrow requests for Calendar and Meet are still unverified. Review the permissions before deciding whether to connect. You can cancel and use calendars already on your Mac.",
+      },
+      {
+        heading: "Why does Meet open my personal account?",
+        body: "Your calendar connection and the Google account in the browser can differ. Check the profile in the window where the link opened, then check the signed-in account on Meet.",
+        links: [accountGuide],
       },
       {
         heading: "Why is a meeting missing?",
@@ -48,10 +274,29 @@ export const guides = {
       {
         heading: "Why can’t I create a Google Meet link?",
         body: "Creating an instant Meet link requires a separate permission from reading events. To schedule a call, choose a calendar you own and allow event changes for that account.",
+        links: [
+          ["Choose between an invitation and an instant link", "/morrow"],
+        ],
       },
       {
         heading: "Why didn’t I get a reminder?",
-        body: "Check the lead time in Morrow’s reminder settings. In System Settings → Notifications → Morrow, allow notifications and check your Focus settings. Apple Reminders uses a separate permission.",
+        id: "meeting-reminders",
+        body: "First check that the meeting appears in Morrow. Apple Reminders uses a separate permission from meeting alerts.",
+        steps: [
+          "In Morrow → Settings → Reminders, turn on System meeting reminders, choose how early to be alerted and turn off Pause meeting alerts.",
+          "On your Mac, open System Settings → Notifications → Morrow. Allow notifications and check whether a Focus is silencing them.",
+          "Keep Morrow running and check the next scheduled call. To make alerts more visible, try Full-screen reminder. You can still open the call manually from Meetings.",
+        ],
+      },
+      {
+        heading: "How do I hide meeting titles while sharing my screen?",
+        id: "hidden-titles",
+        body: "In Settings → Appearance, turn on Keep event titles private. This hides titles in compact lists, the menu bar and alerts. Check Settings → Reminders → Preview alerts → Hidden title before sharing. Opening meeting details still shows the full title.",
+      },
+      {
+        heading: "Can Morrow open Meet at the scheduled start?",
+        id: "automatic-opening",
+        body: "Yes, for calendars you choose. In Settings → Reminders → Automatic opening, choose Set up for one calendar. Check the destination, choose whether to show a 10-second cancel countdown and confirm Enable for this calendar. Google may still ask you to sign in or join. To return to manual joining, choose Turn off beside that calendar.",
       },
       {
         heading: "I can’t find my key",
@@ -151,6 +396,7 @@ export const guides = {
       },
       {
         heading: "How the two-Mac limit was tested",
+        id: "two-macs",
         body: `On December 19, 2026, we activated a ${product.price} test key in a signed Mac test build and verified it again from Keychain. Using Dodo’s sandbox API with that key, we registered two simulated devices. Dodo rejected a third, then accepted a replacement after we freed a slot. We released the test activations afterward. No real payment was collected.`,
       },
       {

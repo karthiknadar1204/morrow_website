@@ -3,9 +3,9 @@ import Link from "next/link";
 import Image from "next/image";
 import { ArrowLeft, ArrowUpRight } from "lucide-react";
 import { Header } from "@/components/chrome";
-import { guides } from "@/lib/guides";
+import { guides, type Section } from "@/lib/guides";
 import { metadataFor } from "@/lib/pages";
-import { googlePolicy, supportEmail } from "@/lib/product";
+import { googlePolicy, previewSupport, supportEmail } from "@/lib/product";
 
 export const dynamicParams = false;
 export function generateStaticParams() {
@@ -26,6 +26,7 @@ export async function generateMetadata(props: Props) {
 export default async function GuidePage(props: Props) {
   const key = await getKey(props);
   const guide = guides[key];
+  const sections: readonly Section[] = guide.sections;
   return (
     <div className="guide">
       <Header />
@@ -46,10 +47,48 @@ export default async function GuidePage(props: Props) {
             />
           </div>
         )}
-        {guide.sections.map(({ heading, body }) => (
-          <section key={heading}>
+        {sections.map(({ id, heading, body, steps, links, comparison }) => (
+          <section key={heading} id={id}>
             <h2>{heading}</h2>
             <p>{body}</p>
+            {steps && (
+              <ol className="guideSteps">
+                {steps.map((step) => (
+                  <li key={step}>{step}</li>
+                ))}
+              </ol>
+            )}
+            {comparison && (
+              <table className="comparison">
+                <caption>MeetingBar and Morrow on macOS</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Task</th>
+                    <th scope="col">MeetingBar</th>
+                    <th scope="col">Morrow</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {comparison.map(([task, meetingBar, morrow]) => (
+                    <tr key={task}>
+                      <th scope="row">{task}</th>
+                      <td>{meetingBar}</td>
+                      <td>{morrow}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
+            {links && (
+              <div className="guideLinks">
+                {links.map(([label, href]) => (
+                  <Link href={href} key={href}>
+                    {label}
+                    <ArrowUpRight size={15} aria-hidden="true" />
+                  </Link>
+                ))}
+              </div>
+            )}
           </section>
         ))}
         {key === "morrow" && (
@@ -69,10 +108,7 @@ export default async function GuidePage(props: Props) {
               {supportEmail ? (
                 <a href={"mailto:" + supportEmail}>{supportEmail}</a>
               ) : (
-                <p>
-                  For private testing, reply to your invitation so the team can
-                  follow up with you directly.
-                </p>
+                <p>{previewSupport}</p>
               )}
             </section>
             <Link href="/license">

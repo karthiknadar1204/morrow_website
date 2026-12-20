@@ -1,5 +1,8 @@
 import { expect, test } from "@playwright/test";
 import { AxeBuilder } from "@axe-core/playwright";
+import { paths } from "../src/lib/pages";
+
+const publicRoutes = paths.map((key) => "/" + key);
 
 test("visitor can preview, browse and join without a calendar or a real call", async ({
   page,
@@ -201,7 +204,7 @@ test("all public pages expose paired Markdown but private paths stay unavailable
   expect(expanded).not.toMatch(/limited to (approved|invited) testers/);
   expect(expanded).toContain("The Mac download is private.");
   const links = await index.text();
-  for (const name of ["", "morrow", "support", "license", "privacy", "terms"]) {
+  for (const name of paths) {
     const route = "/" + name;
     const url = "/" + (name || "index") + ".md";
     expect(links).toContain(url);
@@ -212,6 +215,9 @@ test("all public pages expose paired Markdown but private paths stay unavailable
     expect(plain.headers()["x-robots-tag"]).toContain("noindex");
     expect(plain.headers()["content-type"]).toContain("text/markdown");
     const text = await plain.text();
+    expect(Number(plain.headers()["x-markdown-tokens"])).toEqual(
+      Math.ceil(text.length / 4),
+    );
     expect(expanded).toContain(text.trim());
     expect(
       await (
@@ -240,14 +246,7 @@ for (const width of [320, 390, 768, 920, 1024, 1440]) {
     "fits " + width + "px including tour and all guides",
     async ({ page }) => {
       await page.setViewportSize({ width, height: 820 });
-      for (const path of [
-        "/",
-        "/morrow",
-        "/privacy",
-        "/support",
-        "/license",
-        "/terms",
-      ]) {
+      for (const path of publicRoutes) {
         await page.goto(path);
         await page.evaluate(() => document.fonts.ready);
         expect(
@@ -283,14 +282,7 @@ for (const width of [320, 390, 768, 920, 1024, 1440]) {
 test("accessibility audit of public landing page and guide", async ({
   page,
 }) => {
-  for (const route of [
-    "/",
-    "/morrow",
-    "/privacy",
-    "/terms",
-    "/license",
-    "/support",
-  ]) {
+  for (const route of publicRoutes) {
     await page.goto(route);
     const { violations } = await new AxeBuilder({ page })
       .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
@@ -323,14 +315,7 @@ test("indexing is restricted to configured public domains and approved routes", 
 }) => {
   const robots = await (await request.get("/robots.txt")).text();
   const sitemap = await (await request.get("/sitemap.xml")).text();
-  for (const guide of [
-    "",
-    "morrow",
-    "support",
-    "license",
-    "privacy",
-    "terms",
-  ]) {
+  for (const guide of paths) {
     await page.goto("/" + guide);
     const preview =
       process.env.VERCEL_ENV && process.env.VERCEL_ENV !== "production";
@@ -364,4 +349,87 @@ test("indexing is restricted to configured public domains and approved routes", 
   expect(sitemap).not.toMatch(/\.md|checkout|\/api|mailto/);
   const schema = await (await request.get("/")).text();
   expect(schema).toContain('"@type":"SoftwareApplication"');
+});
+
+test("a visitor can fix the browser account, check the host and reach the sample without checkout", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page
+    .getByRole("link", { name: "Meet opening the wrong account?" })
+    .click();
+  await expect(page).toHaveURL(/\/google-meet-wrong-account$/);
+  await expect(page.locator("#default-profile")).toContainText(
+    "Load browsers and Chrome profiles",
+  );
+  await expect(page.locator("#one-room")).toContainText("/abc-defg-hij");
+  await page
+    .getByRole("link", {
+      name: "Choose the host when scheduling a Google Meet",
+    })
+    .click();
+  await expect(page.locator("#invite-guests")).toBeInViewport();
+  await page
+    .getByRole("link", { name: "Compare Morrow and MeetingBar for Mac" })
+    .click();
+  const table = page.getByRole("table");
+  await expect(table).toContainText("Free on the Mac App Store");
+  await expect(table).toContainText("Private preview");
+  await expect(page.locator("#price")).toContainText("no public license");
+  await page
+    .getByRole("link", { name: "Try Morrow’s sample meetings" })
+    .click();
+  await expect(
+    page.getByRole("group", { name: /Interactive Morrow preview/ }),
+  ).toBeVisible();
+  expect(page.context().pages()).toHaveLength(1);
+});
+
+test("guide steps, comparisons and sources survive both Markdown paths", async ({
+  page,
+  request,
+}) => {
+  for (const route of [
+    "/google-meet-wrong-account",
+    "/morrow-vs-meetingbar",
+    "/morrow",
+    "/support",
+  ]) {
+    await page.goto(route);
+    const copy = await (await request.get(route + ".md")).text();
+    const negotiated = await request.get(route, {
+      headers: { Accept: "text/markdown" },
+    });
+    expect(await negotiated.text()).toBe(copy);
+    for (const text of await page
+      .locator('main section :is(h2,p,li,td,th,a[href^="mailto:"])')
+      .allTextContents())
+      expect(copy).toContain(text);
+    for (const href of await page
+      .locator(".guideLinks a")
+      .evaluateAll((links) => links.map((a) => a.getAttribute("href")!)))
+      expect(copy).toContain(href);
+    expect(copy).not.toContain("undefined");
+    await expect(page.locator("h1")).toHaveCount(1);
+    await expect(page.locator('link[type="text/markdown"]')).toHaveAttribute(
+      "href",
+      new RegExp(route + "\\.md$"),
+    );
+    expect(
+      (
+        await request.get(route, {
+          headers: { Host: "morrow-website-weld.vercel.app" },
+        })
+      ).headers()["x-robots-tag"],
+    ).toContain("noindex");
+  }
+});
+
+test("a direct link opens its specific FAQ answer", async ({ page }) => {
+  await page.goto("/#two-macs");
+  await expect(page.locator("#two-macs")).toBeVisible();
+  await expect(page.locator("#two-macs")).toBeInViewport();
+  await expect(
+    page.getByRole("link", { name: /Link to this answer.*two Macs/ }),
+  ).toHaveAttribute("href", "#two-macs");
 });

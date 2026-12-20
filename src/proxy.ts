@@ -1,6 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
 import { pages, paths } from "./lib/pages";
-import { googlePolicy, siteOrigin, supportEmail } from "./lib/product";
+import type { Section } from "./lib/guides";
+import {
+  googlePolicy,
+  previewSupport,
+  siteOrigin,
+  supportEmail,
+} from "./lib/product";
 
 const link = (path: string) => siteOrigin + "/" + path;
 const links = paths
@@ -42,6 +48,9 @@ function plain(content: string, canonical?: string) {
       "Content-Type": canonical
         ? "text/markdown; charset=utf-8"
         : "text/plain; charset=utf-8",
+      ...(canonical
+        ? { "X-Markdown-Tokens": String(Math.ceil((content.length + 1) / 4)) }
+        : {}),
       "X-Robots-Tag": "noindex, follow",
       "Cache-Control": "no-store",
       Vary: "Accept",
@@ -53,6 +62,32 @@ function plain(content: string, canonical?: string) {
   }
   return response;
 }
+function renderSection({ heading, body, steps, links, comparison }: Section) {
+  return [
+    "## " + heading,
+    body,
+    steps?.map((step, index) => index + 1 + ". " + step).join("\n"),
+    comparison &&
+      [
+        "| Task | MeetingBar | Morrow |",
+        "| --- | --- | --- |",
+        ...comparison.map((row) => "| " + row.join(" | ") + " |"),
+      ].join("\n"),
+    links
+      ?.map(
+        ([label, href]) =>
+          "- [" +
+          label +
+          "](" +
+          (href.startsWith("/") ? siteOrigin + href : href) +
+          ")",
+      )
+      .join("\n"),
+  ]
+    .filter(Boolean)
+    .join("\n\n");
+}
+
 export function proxy(request: NextRequest) {
   const path = request.nextUrl.pathname.slice(1);
   const markdown = (key: (typeof paths)[number]) => {
@@ -61,16 +96,12 @@ export function proxy(request: NextRequest) {
       "# " + page.title,
       "Canonical: " + link(key),
       page.description,
-      ...page.sections.map(
-        ({ heading, body }) => "## " + heading + "\n\n" + body,
-      ),
+      ...page.sections.map(renderSection),
       key === "privacy"
         ? "[Google API Services User Data Policy](" + googlePolicy + ")"
         : "",
       key === "support"
-        ? "## Contact the team\n\n" +
-          (supportEmail ||
-            "For personal support, reply to your preview invitation.")
+        ? "## Contact the team\n\n" + (supportEmail || previewSupport)
         : "",
       "## More from Morrow\n\n" + links,
     ]
@@ -113,12 +144,16 @@ export const config = {
   matcher: [
     "/",
     "/morrow",
+    "/google-meet-wrong-account",
+    "/morrow-vs-meetingbar",
     "/support",
     "/privacy",
     "/terms",
     "/license",
     "/index.md",
     "/morrow.md",
+    "/google-meet-wrong-account.md",
+    "/morrow-vs-meetingbar.md",
     "/support.md",
     "/privacy.md",
     "/terms.md",

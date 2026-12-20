@@ -107,7 +107,7 @@ function Highlights() {
           <strong>Reminders on your terms</strong>
           <p>
             Choose when you get a nudge. Hide meeting titles while sharing your
-            screen.
+            screen. <Link href="/support#meeting-reminders">Set up alerts</Link>
           </p>
         </div>
         <div>
@@ -115,7 +115,8 @@ function Highlights() {
           <strong>Need a link right now?</strong>
           <p>
             Create a Google Meet link from the menu bar, without adding a
-            calendar event.
+            calendar event.{" "}
+            <Link href="/morrow#instant-link">Create a link</Link>
           </p>
         </div>
         <div className="googleAccess">
@@ -126,9 +127,17 @@ function Highlights() {
           </p>
         </div>
       </div>
-      <Link className="productLink" href="/morrow">
-        How to use Morrow for Mac <ArrowUpRight size={16} />
-      </Link>
+      <nav className="guideNav" aria-label="Mac meeting guides">
+        <Link className="productLink" href="/morrow">
+          How to use Morrow for Mac <ArrowUpRight size={16} />
+        </Link>
+        <Link className="productLink" href="/google-meet-wrong-account">
+          Meet opening the wrong account? <ArrowUpRight size={16} />
+        </Link>
+        <Link className="productLink" href="/morrow-vs-meetingbar">
+          Morrow vs MeetingBar <ArrowUpRight size={16} />
+        </Link>
+      </nav>
     </section>
   );
 }
@@ -204,13 +213,20 @@ export default function Home() {
           </Link>
         </div>
         <div>
-          {questions.map(([question, answer]) => (
-            <details key={question} name="faq">
+          {questions.map(([question, answer, id]) => (
+            <details key={id} name="faq">
               <summary>
                 {question}
                 <Plus size={20} />
               </summary>
-              <p>{answer}</p>
+              <p id={id}>{answer}</p>
+              <a
+                className="answerLink"
+                href={"#" + id}
+                aria-label={"Link to this answer — " + question}
+              >
+                Link to this answer
+              </a>
             </details>
           ))}
         </div>

@@ -3,7 +3,7 @@ export const product = {
   title: "Morrow for Mac — Google Meet in your menu bar",
   headline: "Your meetings, one click away.",
   description:
-    "See what’s next, join Google Meet calls, and schedule meetings right from your Mac’s menu bar.",
+    "Join a Google Meet, make an instant link, or schedule a call with guests from your Mac’s menu bar. Try the demo with sample meetings.",
   price: "$9.00",
   checkout:
     "https://test.checkout.dodopayments.com/buy/pdt_0NuPAitW0XquweQCvvAcV?quantity=1",
@@ -32,7 +32,7 @@ export const googlePolicy =
 export const features = [
   {
     title: "Join from your menu bar",
-    text: "See your next Google Meet and how long you have before it starts. Click Join to open the right browser profile for work or home.",
+    text: "See your next Google Meet and how long you have before it starts. Choose a browser or Chrome profile for work or home, then check your account before joining.",
   },
   {
     title: "Find a time that works",
@@ -48,27 +48,33 @@ export const questions = [
   [
     "Does Morrow work with my calendars?",
     "Yes. Choose calendars from the Calendar app on your Mac or connect Google Calendar directly. You can use multiple Google accounts and choose which calendars appear.",
+    "calendars",
   ],
   [
     "Which video calls can I create?",
     "This version supports Google Meet. Create an instant link or schedule a call on a Google calendar you own. If you add guests and confirm invitations, Morrow asks Google Calendar to send them.",
+    "video-calls",
   ],
   [
     "Do I need a Morrow account?",
     "No. Your license key unlocks Morrow. Connect Google separately when you want to use Google Calendar or create Meet links.",
+    "account",
   ],
   [
     "Can I use my license on two Macs?",
     "Yes. Activate the same key on two Macs at once. To switch computers, open Settings → License on the old Mac and deactivate it before entering your key on the new one.",
+    "two-macs",
   ],
   [
     "Will Morrow work offline?",
     "After a successful license check you can use local features for up to 30 days offline. Joining a call, syncing calendars and updating Google events require a connection.",
+    "offline",
   ],
   [
     "Can I download Morrow today?",
     product.availability +
       " The interactive preview above uses sample meetings and works without calendar access.",
+    "availability",
   ],
 ];
 
@@ -79,3 +85,5 @@ export const siteOrigin =
     ? new URL(process.env.SITE_URL).origin
     : "";
 export const supportEmail = process.env.SUPPORT_EMAIL?.trim() || "";
+export const previewSupport =
+  "For private testing, reply to your invitation so the team can follow up with you directly.";
