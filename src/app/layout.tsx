@@ -9,6 +9,10 @@ export const metadata: Metadata = {
   title: { default: product.title, template: "%s · Morrow" },
   description: product.description,
   metadataBase: siteOrigin ? new URL(siteOrigin) : null,
+  verification:
+    siteOrigin === "https://meetmorrow.space"
+      ? { other: { "msvalidate.01": "A94B4C51DC5413DC065A89A32676395E" } }
+      : undefined,
   robots: siteOrigin
     ? { index: true, follow: true }
     : { index: false, follow: false },
