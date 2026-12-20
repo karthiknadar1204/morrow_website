@@ -1,3 +1,5 @@
+import { acquisitionSource, reportedSource } from "./discovery";
+
 declare global {
   interface Window {
     dataLayer?: IArguments[];
@@ -60,32 +62,6 @@ export function disableAnalytics(declined: boolean) {
   }
 }
 
-function acquisitionSource() {
-  if (!document.referrer) return {};
-  const host = new URL(document.referrer).hostname.replace(/^www\./, "");
-  const sources = new Map([
-    ["google.com", "google"],
-    ["google.co.in", "google"],
-    ["bing.com", "bing"],
-    ["search.brave.com", "brave"],
-    ["duckduckgo.com", "duckduckgo"],
-    ["search.yahoo.com", "yahoo"],
-  ]);
-  const organic = sources.get(host);
-  if (organic) return { campaign_source: organic, campaign_medium: "organic" };
-  if (
-    [
-      "chatgpt.com",
-      "gemini.google.com",
-      "perplexity.ai",
-      "claude.ai",
-      "copilot.microsoft.com",
-    ].includes(host)
-  )
-    return { campaign_source: host, campaign_medium: "referral" };
-  return {};
-}
-
 function queueCommand() {
   const layer = (window.dataLayer ??= []);
   // eslint-disable-next-line prefer-rest-params -- The Google tag command queue requires an Arguments object.
@@ -99,10 +75,15 @@ export function viewPage(id: string, url: string, title: string) {
   window.gtag ??= queueCommand;
   const { gtag } = window;
   const page = { page_location: url, page_title: title, page_referrer: "" };
+  const source = configured
+    ? {}
+    : acquisitionSource(
+        document.referrer,
+        performance.getEntriesByType("navigation")[0]?.name ?? location.href,
+      );
   if (!configured) {
     const settings = {
       ...page,
-      ...acquisitionSource(),
       allow_google_signals: false,
       allow_ad_personalization_signals: false,
       cookie_domain: "none",
@@ -130,7 +111,7 @@ export function viewPage(id: string, url: string, title: string) {
   }
   pageLocation = url;
   activeId = id;
-  gtag("event", "page_view", { ...page, send_to: id });
+  gtag("event", "page_view", { ...page, ...source, send_to: id });
   if (!document.getElementById("morrow-analytics")) {
     const script = document.createElement("script");
     script.id = "morrow-analytics";
@@ -142,6 +123,24 @@ export function viewPage(id: string, url: string, title: string) {
 }
 
 export function track(event: "demo_complete" | "license_interest") {
-  if (!activeId || readChoice() !== "allowed") return;
-  window.gtag?.("event", event, { send_to: activeId });
+  if (!activeId || readChoice() !== "allowed" || !window.gtag) return false;
+  window.gtag("event", event, { send_to: activeId });
+  return true;
+}
+
+export function reportDiscovery(answer: string): boolean {
+  if (
+    !activeId ||
+    readChoice() !== "allowed" ||
+    !window.gtag ||
+    window[`ga-disable-${activeId}`]
+  )
+    return false;
+  const source = reportedSource(answer);
+  if (!source) return false;
+  window.gtag("event", "discovery_response", {
+    reported_source: source,
+    send_to: activeId,
+  });
+  return true;
 }

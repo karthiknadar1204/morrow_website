@@ -107,8 +107,9 @@ function Highlights() {
           <BellRing />
           <strong>Reminders on your terms</strong>
           <p>
-            Choose when you get a nudge. Hide meeting titles while sharing your
-            screen. <Link href="/support#meeting-reminders">Set up alerts</Link>
+            Choose a countdown, a notification or a full-screen reminder. Hide
+            meeting titles while sharing your screen.{" "}
+            <Link href="/mac-meeting-reminders">Set up alerts</Link>
           </p>
         </div>
         <div>
@@ -146,6 +147,9 @@ function Highlights() {
         </Link>
         <Link className="productLink" href="/google-calendar-mac-widget">
           Add a Mac calendar widget <ArrowUpRight size={16} />
+        </Link>
+        <Link className="productLink" href="/mac-meeting-reminders">
+          Full-screen meeting reminders <ArrowUpRight size={16} />
         </Link>
       </nav>
     </section>
@@ -201,11 +205,28 @@ export default function Home() {
             "@context": "https://schema.org",
             "@type": "SoftwareApplication",
             name: product.name,
+            alternateName: "Morrow for Mac",
             operatingSystem: product.compatibility,
             applicationCategory: "BusinessApplication",
             description: product.description,
             featureList: features.map(({ title }) => title),
-            ...(siteOrigin ? { url: siteOrigin + "/" } : {}),
+            ...(siteOrigin
+              ? {
+                  "@id": siteOrigin + "/#app",
+                  url: siteOrigin + "/",
+                  mainEntityOfPage: {
+                    "@type": "WebPage",
+                    "@id": siteOrigin + "/",
+                    isPartOf: {
+                      "@type": "WebSite",
+                      "@id": siteOrigin + "/#website",
+                      name: product.name,
+                      alternateName: "Morrow for Mac",
+                      url: siteOrigin + "/",
+                    },
+                  },
+                }
+              : {}),
           }).replaceAll("<", "\\u003c"),
         }}
       />

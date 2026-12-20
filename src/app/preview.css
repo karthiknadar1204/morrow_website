@@ -392,6 +392,55 @@
 .detail .people {
   margin: 15px 0 23px;
 }
+.detail.compact {
+  padding: 12px 15px;
+}
+.detail.compact h3 {
+  margin: 5px 0 3px;
+}
+.detail.compact .smallAction {
+  margin-top: 9px;
+}
+.discovery {
+  margin-top: 16px;
+  font-size: 13px;
+}
+.discovery label {
+  font-weight: 600;
+}
+.discovery input {
+  display: block;
+  width: 100%;
+  margin: 7px 0;
+  padding: 7px 10px;
+  border: 1px solid #adaac5;
+  border-radius: 9px;
+  color: var(--ink);
+  background: white;
+  font: inherit;
+  font-weight: 400;
+}
+.discovery p {
+  font-size: 12px;
+  line-height: 1.4;
+  margin: 0;
+  color: var(--muted);
+}
+.discovery > div {
+  display: flex;
+  justify-content: flex-end;
+  gap: 15px;
+  margin-top: 10px;
+}
+.discovery button {
+  min-height: 32px;
+  padding-inline: 10px;
+}
+.discovery button:disabled {
+  background: #e9e7f5;
+  color: #595572;
+  cursor: default;
+}
 .hint,
 .empty {
   color: #616278;

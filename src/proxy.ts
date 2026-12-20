@@ -144,6 +144,7 @@ export const config = {
   matcher: [
     "/",
     "/morrow",
+    "/mac-meeting-reminders",
     "/google-calendar-apple-calendar-mac",
     "/google-calendar-mac-widget",
     "/google-meet-wrong-account",
@@ -154,6 +155,7 @@ export const config = {
     "/license",
     "/index.md",
     "/morrow.md",
+    "/mac-meeting-reminders.md",
     "/google-calendar-apple-calendar-mac.md",
     "/google-calendar-mac-widget.md",
     "/google-meet-wrong-account.md",

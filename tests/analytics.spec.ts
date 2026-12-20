@@ -1,4 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
+import { reportDiscovery } from "../src/lib/analytics";
+import { acquisitionSource, reportedSource } from "../src/lib/discovery";
 
 const analyticsHost =
   /(^|\.)(googletagmanager|google-analytics|doubleclick)\.(com|net)$/;
@@ -8,6 +10,85 @@ async function analyticsCookies(page: Page) {
     /^_ga($|_)/.test(name),
   );
 }
+
+test("only known referral hosts and unambiguous landing tags identify an assistant", () => {
+  for (const [host, tag, source] of [
+    ["www.chatgpt.com", "ChatGPT", "chatgpt.com"],
+    ["chat.openai.com", "chat.openai.com", "chatgpt.com"],
+    ["perplexity.ai", "perplexityai", "perplexity.ai"],
+    ["claude.ai", "claude", "claude.ai"],
+    ["gemini.google.com", "gemini", "gemini.google.com"],
+    ["copilot.microsoft.com", "copilot", "copilot.microsoft.com"],
+  ]) {
+    const landing = `https://meetmorrow.space/?utm_source=${tag}&utm_campaign=probe#secret`;
+    const expected = { campaign_source: source, campaign_medium: "referral" };
+    expect(acquisitionSource("", landing)).toEqual(expected);
+    expect(acquisitionSource(`https://${host}/secret?token=probe`, "")).toEqual(
+      expected,
+    );
+  }
+  const tagged = "https://meetmorrow.space/?utm_source=chatgpt.com";
+  expect(
+    acquisitionSource("https://www.google.com/search?q=probe", tagged),
+  ).toEqual({
+    campaign_source: "google",
+    campaign_medium: "organic",
+  });
+  for (const referrer of [
+    "https://meetmorrow.space/morrow",
+    "https://chatgpt.com.example.org/",
+    "https://chatgpt.com@example.org/",
+    "https://example.org@chatgpt.com/",
+    "https://chatgpt.com:3000/",
+    "javascript:alert('chatgpt.com')",
+    "not a URL",
+  ])
+    expect(acquisitionSource(referrer, tagged)).toEqual({});
+  for (const suffix of [
+    ".example.org",
+    "%0A",
+    "/private",
+    "&utm_source=claude.ai",
+    "%40example.com",
+  ]) {
+    expect(acquisitionSource("", tagged + suffix)).toEqual({});
+  }
+  expect(acquisitionSource("", "invalid")).toEqual({});
+  expect(
+    acquisitionSource("", "javascript:bad?utm_source=chatgpt.com"),
+  ).toEqual({});
+  expect(
+    acquisitionSource("", "https://meetmorrow.space?utm_source=www.chatgpt"),
+  ).toEqual({});
+});
+
+test("discovery uses a closed vocabulary and requires active measurement", () => {
+  for (const [answer, category] of [
+    ["Chat GPT suggested it", "chatgpt"],
+    ["claude.ai", "claude"],
+    ["Google Gemini", "gemini"],
+    ["gemini.google.com", "gemini"],
+    ["PerplexityAI", "perplexity"],
+    ["Bing Copilot", "copilot"],
+    ["Google search", "google"],
+    ["Bing.com", "bing"],
+    ["r/macapps on Reddit", "reddit"],
+    ["YouTube", "youtube"],
+    ["Twitter", "social"],
+    ["A coworker", "word_of_mouth"],
+    ["Read about it on a blog", "other"],
+    ["<script>prompt()</script> name@chatgpt.com", "other"],
+    ["name@chatgpt.com", "other"],
+    ["Google Calendar", "other"],
+    ["ChatGPT then Google search", "multiple"],
+    ["Not from ChatGPT", "unsure"],
+    ["I don’t remember", "unsure"],
+  ]) {
+    expect(reportedSource(answer)).toBe(category);
+    expect(reportDiscovery(answer)).toBe(false);
+  }
+  expect(reportedSource("   ")).toBeNull();
+});
 
 test("local visitors can use the demo and pricing without Google Analytics", async ({
   page,
@@ -22,6 +103,9 @@ test("local visitors can use the demo and pricing without Google Analytics", asy
   await expect(
     page.getByRole("button", { name: "Preview complete" }),
   ).toBeDisabled();
+  await expect(
+    page.getByRole("group", { name: "Optional feedback" }),
+  ).toHaveCount(0);
   await page.getByRole("link", { name: /View license \$/ }).click();
   await expect(page).toHaveURL(/#pricing$/);
   await expect(
@@ -49,11 +133,8 @@ test("optional website analytics disclosures match both Markdown responses", asy
 });
 
 if (process.env.MORROW_VERIFY_GA === "1") {
-  test("production GA4 honors consent, reports only public paths and stops after withdrawal", async ({
-    page,
-  }) => {
-    test.setTimeout(60000);
-    const site = "https://meetmorrow.space";
+  const site = "https://meetmorrow.space";
+  async function observeAnalytics(page: Page) {
     const requests: string[] = [];
     const hits: URLSearchParams[] = [];
     await page.addInitScript({
@@ -79,6 +160,14 @@ if (process.env.MORROW_VERIFY_GA === "1") {
     });
     const count = (name: string) =>
       hits.filter((hit) => hit.get("en") === name).length;
+    return { requests, hits, count };
+  }
+
+  test("production GA4 honors consent, reports only public paths and stops after withdrawal", async ({
+    page,
+  }) => {
+    test.setTimeout(60000);
+    const { requests, hits, count } = await observeAnalytics(page);
     const settings = page.getByRole("button", { name: "Analytics settings" });
     const panel = page.getByRole("region", { name: "Website analytics" });
     const decline = panel.getByRole("button", { name: "Decline" });
@@ -89,6 +178,8 @@ if (process.env.MORROW_VERIFY_GA === "1") {
     });
     await expect(panel).toBeVisible();
     await join.click();
+    const feedback = page.getByRole("group", { name: "Optional feedback" });
+    await expect(feedback).toHaveCount(0);
     await decline.click();
     await page.reload();
     await expect(settings).toBeVisible();
@@ -107,6 +198,8 @@ if (process.env.MORROW_VERIFY_GA === "1") {
     await expect(
       page.getByRole("button", { name: "Preview complete" }),
     ).toBeDisabled();
+    await feedback.getByRole("button", { name: "Skip" }).click();
+    await expect(feedback).toHaveCount(0);
     await page.getByRole("button", { name: "Meetings", exact: true }).click();
     await page.getByRole("button", { name: "Details", exact: true }).click();
     await join.click();
@@ -120,6 +213,7 @@ if (process.env.MORROW_VERIFY_GA === "1") {
     await expect.poll(() => count("page_view"), { timeout: 10000 }).toBe(2);
     await expect.poll(() => count("demo_complete"), { timeout: 12000 }).toBe(2);
     expect(count("license_interest")).toBe(1);
+    expect(count("discovery_response")).toBe(0);
     expect(count("purchase")).toBe(0);
     expect(
       hits
@@ -143,7 +237,62 @@ if (process.env.MORROW_VERIFY_GA === "1") {
     await expect(settings).toBeVisible();
     await expect(panel).toBeHidden();
     await join.click();
+    await expect(feedback).toHaveCount(0);
     expect(requests).toHaveLength(total);
     expect(await analyticsCookies(page)).toEqual([]);
+  });
+
+  test("production demo sends only the optional source category and drops the answer on withdrawal", async ({
+    page,
+  }) => {
+    test.setTimeout(60000);
+    const { requests, hits, count } = await observeAnalytics(page);
+    const feedback = page.getByRole("group", { name: "Optional feedback" });
+    const panel = page.getByRole("region", { name: "Website analytics" });
+    await page.goto(
+      site + "/?utm_source=unlisted-probe&utm_campaign=campaign-probe",
+    );
+    await panel.getByRole("button", { name: "Allow" }).click();
+    await expect.poll(() => count("page_view"), { timeout: 15000 }).toBe(1);
+    await expect(feedback).toHaveCount(0);
+    await page.getByRole("button", { name: "Join meeting" }).click();
+    const field = feedback.getByRole("textbox", {
+      name: "How did you first hear about us?",
+    });
+    await field.fill("discovery-probe <b>sample</b> qa@example.invalid");
+    await feedback.getByRole("button", { name: "Send answer" }).click();
+    await expect(page.getByText("Thanks for your feedback.")).toBeVisible();
+    await expect(field).toHaveCount(0);
+    await expect
+      .poll(() => count("discovery_response"), { timeout: 12000 })
+      .toBe(1);
+    expect(count("demo_complete")).toBe(1);
+    expect(count("purchase")).toBe(0);
+    const response = hits.find(
+      (row) => row.get("en") === "discovery_response",
+    )!;
+    expect(response.get("ep.reported_source")).toBe("other");
+    expect(response.get("tid")).toBe("G-8FBXJL12QL");
+    expect(response.get("dl")).toBe(site + "/");
+    expect(
+      response.get("_dbg") === "1" || response.get("ep.debug_mode") === "true",
+    ).toBe(true);
+    const records = await page.evaluate(() =>
+      JSON.stringify([
+        window.dataLayer?.filter((item) => item[0] === "event"),
+        localStorage,
+        sessionStorage,
+        location.href,
+      ]),
+    );
+    expect(requests.join(" ")).not.toMatch(
+      /unlisted-probe|campaign-probe|discovery-probe|example\.invalid/,
+    );
+    expect(records).not.toMatch(/discovery-probe|example\.invalid/);
+    await page.getByRole("button", { name: "Analytics settings" }).click();
+    await panel.getByRole("button", { name: "Decline" }).click();
+    await expect(feedback).toHaveCount(0);
+    await expect.poll(() => analyticsCookies(page)).toEqual([]);
+    expect(count("discovery_response")).toBe(1);
   });
 }

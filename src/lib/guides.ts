@@ -1,4 +1,5 @@
 import { googleWarning, product } from "./product";
+import { reminderGuide, reminderLink } from "./reminder-guide";
 import {
   calendarGuides,
   calendarSyncLink,
@@ -29,10 +30,11 @@ const comparisonGuide = [
 
 export const articles = {
   ...calendarGuides,
+  "mac-meeting-reminders": reminderGuide,
   morrow: {
     title: "How to schedule a Google Meet on Mac",
     description:
-      "To send a Google Meet invite, add a video call and guests to a Google Calendar event. For a link you can share yourself, create a meeting for later.",
+      "Morrow’s private Mac preview lets you create a Google Meet and invite guests from the menu bar without copying a link. You can also use Google Calendar online.",
     sections: [
       {
         id: "google-calendar",
@@ -122,7 +124,7 @@ export const articles = {
       {
         heading: "Mac requirements and pricing",
         body: `Morrow requires ${product.compatibility}. A ${product.price} test license covers two active Macs and has no expiry. ${product.availability}`,
-        links: [comparisonGuide],
+        links: [comparisonGuide, reminderLink],
       },
     ],
   },
@@ -356,6 +358,7 @@ export const guides = {
         heading: "Why didn’t I get a reminder?",
         id: "meeting-reminders",
         body: "First check that the meeting appears in Morrow. Apple Reminders uses a separate permission from meeting alerts.",
+        links: [reminderLink],
         steps: [
           "In Morrow → Settings → Reminders, turn on System meeting reminders and turn off Pause meeting alerts. Set Remind before to the start time or 2, 5, 10 or 15 minutes early.",
           "On your Mac, open System Settings → Notifications → Morrow. Allow notifications and check whether a Focus is silencing them.",
@@ -399,7 +402,12 @@ export const guides = {
       {
         id: "website-analytics",
         heading: "Optional website analytics",
-        body: "If you choose Allow, Google Analytics uses cookies to count visits, sample meeting joins and clicks to view license pricing. Google receives the public page address without query parameters or fragments, a cookie identifier and browser and device information. For visits from recognized search or AI services, we report the service name and channel without the referring page address. Advertising features are off. We send no Mac app, calendar, meeting or checkout details to Analytics. This browser stores your choice. To stop collection and clear the analytics cookies, open Analytics settings in the footer and choose Decline.",
+        body: "If you choose Allow, Google Analytics uses cookies to count visits, sample meeting joins and clicks to view license pricing. Google receives the public page address without query parameters or fragments, a cookie identifier and browser and device information. We recognize a limited set of search and AI services from the referring site or an AI link tag and share only the service name and channel. Advertising features are off. We send no Mac app, calendar, meeting or checkout details to Analytics. This browser stores your choice. To stop collection and clear the analytics cookies, open Analytics settings in the footer and choose Decline.",
+      },
+      {
+        id: "demo-feedback",
+        heading: "Optional demo feedback",
+        body: "If you allow analytics and try a sample meeting, you can tell us how you first heard about Morrow. Your browser matches your words to a source category. If you send an answer, only the category goes to Google Analytics alongside the visit. We don’t save or transmit the words you enter. Skip the question to send no answer.",
       },
       {
         heading: "On your Mac",

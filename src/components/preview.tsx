@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useSyncExternalStore } from "react";
 import {
   ArrowLeft,
   ArrowRight,
@@ -27,7 +27,7 @@ import {
 } from "lucide-react";
 import { Bloom, Meet } from "./marks";
 import { features } from "@/lib/product";
-import { track } from "@/lib/analytics";
+import { readChoice, reportDiscovery, subscribe, track } from "@/lib/analytics";
 
 const meetings = [
   {
@@ -139,6 +139,47 @@ function Agenda({ index, onClick }: { index: number; onClick: () => void }) {
   );
 }
 
+function DiscoveryQuestion({ close }: { close: (sent: boolean) => void }) {
+  const [answer, setAnswer] = useState("");
+  const field = useRef<HTMLInputElement>(null);
+  function send() {
+    if (reportDiscovery(answer)) close(true);
+    else field.current?.focus();
+  }
+  return (
+    <div className="discovery" role="group" aria-label="Optional feedback">
+      <label>
+        How did you first hear about us?
+        <input
+          ref={field}
+          autoComplete="off"
+          spellCheck={false}
+          maxLength={160}
+          value={answer}
+          onChange={(event) => setAnswer(event.target.value)}
+          onKeyDown={(event) => {
+            if (event.key === "Enter" && !event.nativeEvent.isComposing) send();
+          }}
+        />
+      </label>
+      <p>
+        Optional. Only the source category is sent to Google Analytics. Your
+        words stay here.
+      </p>
+      <div>
+        <button onClick={() => close(false)}>Skip</button>
+        <button
+          className="smallAction"
+          disabled={!answer.trim()}
+          onClick={send}
+        >
+          Send answer
+        </button>
+      </div>
+    </div>
+  );
+}
+
 function Popover({
   initial = 0,
   step,
@@ -167,6 +208,11 @@ function Popover({
   const [alerts, setAlerts] = useState(true);
   const [privateMode, setPrivateMode] = useState(false);
   const [joined, setJoined] = useState(false);
+  const [feedback, setFeedback] = useState<
+    "idle" | "open" | "skipped" | "sent"
+  >("idle");
+  const consent = useSyncExternalStore(subscribe, readChoice, () => null);
+  const asking = joined && feedback === "open" && consent === "allowed";
   const current = meetings[meeting ?? 0];
   function select(n: number) {
     setTab(n);
@@ -182,7 +228,8 @@ function Popover({
   function join() {
     setMeeting(meeting ?? 0);
     setJoined(true);
-    track("demo_complete");
+    if (!step && track("demo_complete") && feedback === "idle")
+      setFeedback("open");
   }
   return (
     <div
@@ -305,7 +352,7 @@ function Popover({
                 <button className="back" onClick={() => select(tab)}>
                   <ArrowLeft size={15} /> Back to {tabs[tab].toLowerCase()}
                 </button>
-                <div className="next detail">
+                <div className={asking ? "next detail compact" : "next detail"}>
                   <div className="eyeline">
                     <Meet /> Google Meet
                   </div>
@@ -313,7 +360,7 @@ function Popover({
                   <p>
                     {current.start} – {current.end}
                   </p>
-                  <People names={current.people} />
+                  {!asking && <People names={current.people} />}
                   <button
                     className="smallAction"
                     onClick={join}
@@ -330,11 +377,19 @@ function Popover({
                     )}
                   </button>
                 </div>
-                <p className="hint" role="status">
-                  {joined
-                    ? "In Morrow, your chosen browser would now open Google Meet. This sample stays on the page."
-                    : "Sample meeting. No call will be placed."}
-                </p>
+                {asking ? (
+                  <DiscoveryQuestion
+                    close={(sent) => setFeedback(sent ? "sent" : "skipped")}
+                  />
+                ) : (
+                  <p className="hint" role="status">
+                    {joined && feedback === "sent" && consent === "allowed"
+                      ? "Thanks for your feedback."
+                      : joined
+                        ? "In Morrow, your chosen browser would now open Google Meet. This sample stays on the page."
+                        : "Sample meeting. No call will be placed."}
+                  </p>
+                )}
               </>
             ) : tab === 1 ? (
               <Month open={detail} />

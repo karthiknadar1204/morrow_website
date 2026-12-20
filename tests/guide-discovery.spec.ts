@@ -8,9 +8,44 @@ const articles = [
   sync,
   widget,
   "/morrow",
+  "/mac-meeting-reminders",
   "/google-meet-wrong-account",
   "/morrow-vs-meetingbar",
 ];
+
+test("the public demo identifies the app, alert limitations and planned price in both formats", async ({
+  page,
+  request,
+}) => {
+  await page.goto("/");
+  const schema = JSON.parse(
+    (await page.locator('script[type="application/ld+json"]').textContent())!,
+  );
+  expect(schema.alternateName).toBe("Morrow for Mac");
+  expect(schema.description).toContain("private preview");
+  expect(schema.offers).toBeUndefined();
+  const plain = await (await request.get("/index.md")).text();
+  expect(plain).toContain(schema.description);
+  expect(plain).toContain("$9.00 USD, one time in test mode");
+  await page
+    .getByRole("link", { name: "Full-screen meeting reminders" })
+    .click();
+  await expect(page).toHaveURL("/mac-meeting-reminders");
+  const markdown = await (
+    await request.get("/mac-meeting-reminders.md")
+  ).text();
+  for (const section of await page.locator("main section").all()) {
+    for (const line of await section.locator("h2, p, li").allTextContents())
+      expect(markdown).toContain(line);
+  }
+  await expect(page.locator("#availability")).toContainText(
+    "cannot trigger a Mac notification",
+  );
+  await page
+    .getByRole("link", { name: "Turn automatic opening on or off" })
+    .click();
+  await expect(page.locator("#automatic-opening")).toBeInViewport();
+});
 
 for (const [route, related] of [
   [sync, widget],

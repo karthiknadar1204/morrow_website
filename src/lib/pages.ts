@@ -20,7 +20,7 @@ export const pages = {
       ...features.map(({ title, text }) => ({ heading: title, body: text })),
       {
         heading: "Reminders on your terms",
-        body: "Choose when you get a nudge. Hide meeting titles while sharing your screen.",
+        body: "Choose a countdown, a notification or a full-screen reminder. Hide meeting titles while sharing your screen.",
       },
       {
         heading: "Need a link right now?",
@@ -31,7 +31,7 @@ export const pages = {
         heading: "Pricing",
         body: [
           product.price,
-          "USD.",
+          "USD, one time in test mode.",
           ...product.benefits.map((benefit) => benefit + "."),
           product.compatibility + ".",
           product.availability,

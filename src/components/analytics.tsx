@@ -97,7 +97,8 @@ export function AnalyticsSettings({
               <strong>Analytics is {allowed ? "on" : "off"}. </strong>
             )}
             Allow Google Analytics cookies to measure page visits, sample joins
-            and interest in pricing?{" "}
+            and interest in pricing? After the demo, you can also share how you
+            heard about Morrow.{" "}
             <Link href="/privacy#website-analytics">Privacy details</Link>
           </p>
           <div>
