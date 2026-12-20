@@ -85,7 +85,10 @@ test("pricing exposes the dedicated Dodo test checkout only", async ({
   page,
 }) => {
   await page.goto("/");
-  await page.getByRole("link", { name: /Get Morrow \$/ }).click();
+  await expect(
+    page.getByText("Test checkout only. No public download."),
+  ).toBeVisible();
+  await page.getByRole("link", { name: /View license \$/ }).click();
   await expect(page).toHaveURL(/#pricing$/);
   await expect(page.locator("#pricing")).toContainText("Test mode");
   await expect(page.locator("#pricing")).toContainText("$9.00");
@@ -126,10 +129,16 @@ test("Google access, data retention and support are public before connection", a
   await page.goto("/");
   const access = page.locator(".googleAccess");
   await expect(access).toContainText("calendars you own");
+  await expect(access).toContainText("unverified app warning");
   await access.getByRole("link", { name: "Privacy policy" }).click();
   await expect(page).toHaveURL(/\/privacy$/);
   await expect(page.getByText(/Limited Use requirements/)).toBeVisible();
   await expect(page.getByText(/Revoke at Google and disconnect/)).toBeVisible();
+  await expect(
+    page.getByText(
+      /release builds use Morrow and development builds use Clove\/Morrow/,
+    ),
+  ).toBeVisible();
   const policy =
     "https://developers.google.com/terms/api-services-user-data-policy";
   await expect(
@@ -140,6 +149,9 @@ test("Google access, data retention and support are public before connection", a
     .getByRole("main")
     .getByRole("link", { name: "Morrow support" })
     .click();
+  await expect(
+    page.getByText(/Calendar and Meet are still unverified/),
+  ).toBeVisible();
   const email = process.env.SUPPORT_EMAIL?.trim();
   const contact = page.locator('a[href^="mailto:"]');
   if (email) {
@@ -186,6 +198,8 @@ test("all public pages expose paired Markdown but private paths stay unavailable
 }) => {
   const index = await request.get("/llms.txt");
   const expanded = await (await request.get("/llms-full.txt")).text();
+  expect(expanded).not.toMatch(/limited to (approved|invited) testers/);
+  expect(expanded).toContain("The Mac download is private.");
   const links = await index.text();
   for (const name of ["", "morrow", "support", "license", "privacy", "terms"]) {
     const route = "/" + name;

@@ -1,4 +1,4 @@
-import { product } from "./product";
+import { googleWarning, product } from "./product";
 
 export const guides = {
   morrow: {
@@ -8,7 +8,7 @@ export const guides = {
     sections: [
       {
         heading: "Connect a calendar",
-        body: "Open Morrow from the menu bar. In Settings → Accounts, choose Add Google connection and select your calendars. During the preview, Google access is limited to approved testers. You can also use the calendars already on your Mac to find existing calls.",
+        body: `Open Morrow from the menu bar. In Settings → Accounts, choose Add Google connection and select your calendars. ${googleWarning} You can also find existing calls in the calendars already on your Mac.`,
       },
       {
         heading: "Schedule a Google Meet with guests",
@@ -24,7 +24,7 @@ export const guides = {
       },
       {
         heading: "Mac requirements and pricing",
-        body: `Morrow requires ${product.compatibility}. A ${product.price} one-time license covers two active Macs and has no expiry. ${product.availability}`,
+        body: `Morrow requires ${product.compatibility}. A ${product.price} test license covers two active Macs and has no expiry. ${product.availability}`,
       },
     ],
   },
@@ -38,12 +38,16 @@ export const guides = {
         body: "The Mac app is in private testing. There’s no public download yet. The website demo uses sample meetings and works without connecting a calendar.",
       },
       {
+        heading: "Why does Google show an unverified app warning?",
+        body: "Google has verified Morrow’s branding. The sensitive permissions Morrow requests for Calendar and Meet are still unverified. Review the permissions before deciding whether to connect. You can cancel and use calendars already on your Mac.",
+      },
+      {
         heading: "Why is a meeting missing?",
         body: "Open Settings → Accounts, find the Google account that owns the event and choose Check. Expand Selected calendars and enable the calendar you need. If access has expired, choose Reconnect and select the same account in your browser.",
       },
       {
         heading: "Why can’t I create a Google Meet link?",
-        body: "Google access is limited to approved testers during the preview. Creating a Meet link requires a separate permission from reading events. To schedule a call, choose a calendar you own and allow event changes for that account.",
+        body: "Creating an instant Meet link requires a separate permission from reading events. To schedule a call, choose a calendar you own and allow event changes for that account.",
       },
       {
         heading: "Why didn’t I get a reminder?",
@@ -90,11 +94,11 @@ export const guides = {
       },
       {
         heading: "Retention and disconnecting Google",
-        body: "Morrow keeps Google credentials in Keychain while you stay connected. In Settings → Accounts, choose Disconnect to remove that account’s credentials from this Mac. To withdraw access at Google too, choose Revoke at Google and disconnect. This may affect your other Macs. Events remain in Google. Disconnecting stops sync but leaves the last calendar copy, drafts and saved links on your Mac until removed.",
+        body: "In Settings → Accounts, choose Disconnect, then Disconnect from this Mac to remove the account’s credentials from Keychain. If prompted, choose Retry credential cleanup. To withdraw permission on other devices too, choose Revoke at Google and disconnect instead. Events remain in Google. Sync stops, but the last calendar copy, drafts and saved links stay on this Mac until removed.",
       },
       {
         heading: "Removing local copies",
-        body: "To clear Morrow’s local database, disconnect your accounts, choose Settings → Privacy → Show local data files and quit Morrow. Removing the Morrow data folder also removes local drafts and saved links. Save anything you need first. Deactivate your license separately before retiring a Mac.",
+        body: "Save any drafts and links you need, then disconnect your accounts. Choose Settings → Privacy → Show local data files and quit Morrow. Delete only the folder selected in Finder to clear that build’s local database. Under Application Support, release builds use Morrow and development builds use Clove/Morrow. Deactivate your license separately before retiring a Mac.",
       },
       {
         heading: "Diagnostics and privacy requests",
@@ -109,7 +113,7 @@ export const guides = {
     sections: [
       {
         heading: "Private testing",
-        body: "The website offers a demonstration of Morrow for Mac. App downloads and Google connections are limited to invited testers. Features and availability may change before release.",
+        body: "The website offers a demo with sample meetings. The Mac download is private. Test checkout does not provide a download or a license for the public release.",
       },
       {
         heading: "Test checkout and refunds",

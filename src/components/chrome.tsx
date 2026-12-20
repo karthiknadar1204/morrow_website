@@ -23,7 +23,7 @@ export function Header() {
         <Link href="/support">Support</Link>
       </nav>
       <Link className="button primary topbuy" href="/#pricing">
-        Get Morrow <ArrowUpRight size={16} />
+        View license <ArrowUpRight size={16} />
       </Link>
       <MobileNav />
     </header>

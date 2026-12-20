@@ -7,7 +7,7 @@ export const product = {
   price: "$9.00",
   checkout:
     "https://test.checkout.dodopayments.com/buy/pdt_0NuPAitW0XquweQCvvAcV?quantity=1",
-  license: "One payment. Two Macs. No subscription.",
+  license: "Test checkout only. No public download.",
   benefits: [
     "Two active Macs per license",
     "No expiry or subscription",
@@ -18,9 +18,12 @@ export const product = {
     "Morrow is in testing. Checkout uses test cards only. No real charges or public downloads yet.",
 };
 
+export const googleWarning =
+  "Google may show an unverified app warning when you connect.";
+
 export const googleAccess = {
   heading: "How Morrow uses Google",
-  body: "Connect Google to see events from your selected calendars and check for conflicts. Morrow uses your account email to show which account is connected. You can separately allow it to create Google Meet links and manage events on calendars you own.",
+  body: `Connect Google to see events and check for conflicts on selected calendars. Your email identifies the connected account. You can separately allow Morrow to create Meet links and manage events on calendars you own. ${googleWarning}`,
 };
 
 export const googlePolicy =

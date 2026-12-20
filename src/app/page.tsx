@@ -40,7 +40,7 @@ function Hero() {
           <p>{product.description}</p>
           <div className="actions">
             <a className="button primary" href="#pricing">
-              Get Morrow <span className="priceTag">{product.price}</span>
+              View license <span className="priceTag">{product.price}</span>
             </a>
             <Walkthrough />
           </div>
