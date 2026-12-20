@@ -691,6 +691,12 @@ footer:has(.analyticsChoice) {
 .guide main > p {
   font-size: 20px;
 }
+.guideByline {
+  margin-top: 16px;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 500;
+}
 .guide main a {
   max-width: 100%;
   overflow-wrap: anywhere;

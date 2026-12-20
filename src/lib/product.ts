@@ -1,9 +1,9 @@
 export const product = {
   name: "Morrow",
-  title: "Morrow for Mac — Google Meet in your menu bar",
+  title: "Morrow for Mac — Google Meet and Calendar in your menu bar",
   headline: "Your meetings, one click away.",
   description:
-    "Join a Google Meet, make an instant link, or schedule a call with guests from your Mac’s menu bar. Try the demo with sample meetings.",
+    "See Google Calendar events, open a Google Meet link or schedule a call with guests from your Mac’s menu bar. Try the demo with sample meetings.",
   price: "$9.00",
   checkout:
     "https://test.checkout.dodopayments.com/buy/pdt_0NuPAitW0XquweQCvvAcV?quantity=1",

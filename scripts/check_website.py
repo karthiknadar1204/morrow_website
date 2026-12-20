@@ -9,6 +9,7 @@ from xml.etree import ElementTree
 HOST = "meetmorrow.space"
 ORIGIN = f"https://{HOST}"
 PAGES = ("/", "/morrow", "/google-meet-wrong-account", "/morrow-vs-meetingbar",
+         "/google-calendar-apple-calendar-mac", "/google-calendar-mac-widget",
          "/support", "/license", "/privacy", "/terms")
 CHECKOUT_HOST = "test.checkout.dodopayments.com"
 INDEXNOW_KEY = "203c26d21bc6dc2d98caeb602ab258c0"

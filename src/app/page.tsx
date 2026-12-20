@@ -138,6 +138,15 @@ function Highlights() {
         <Link className="productLink" href="/morrow-vs-meetingbar">
           Morrow vs MeetingBar <ArrowUpRight size={16} />
         </Link>
+        <Link
+          className="productLink"
+          href="/google-calendar-apple-calendar-mac"
+        >
+          Sync Google Calendar on Mac <ArrowUpRight size={16} />
+        </Link>
+        <Link className="productLink" href="/google-calendar-mac-widget">
+          Add a Mac calendar widget <ArrowUpRight size={16} />
+        </Link>
       </nav>
     </section>
   );

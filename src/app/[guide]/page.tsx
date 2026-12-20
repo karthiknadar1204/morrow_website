@@ -4,9 +4,14 @@ import Image from "next/image";
 import { ArrowLeft, ArrowUpRight } from "lucide-react";
 import { LicenseLink } from "@/components/analytics";
 import { Header } from "@/components/chrome";
-import { guides, type Section } from "@/lib/guides";
+import { articles, guides, type Section } from "@/lib/guides";
 import { metadataFor } from "@/lib/pages";
-import { googlePolicy, previewSupport, supportEmail } from "@/lib/product";
+import {
+  googlePolicy,
+  previewSupport,
+  siteOrigin,
+  supportEmail,
+} from "@/lib/product";
 
 export const dynamicParams = false;
 export function generateStaticParams() {
@@ -28,8 +33,41 @@ export default async function GuidePage(props: Props) {
   const key = await getKey(props);
   const guide = guides[key];
   const sections: readonly Section[] = guide.sections;
+  const article = Object.hasOwn(articles, key);
+  const url = siteOrigin + "/" + key;
+  const modified = "2026-12-20";
+  const sources = new Set(
+    sections.flatMap(
+      ({ links }) =>
+        links
+          ?.map(([, href]) => href)
+          .filter((href) => href.startsWith("https://")) ?? [],
+    ),
+  );
   return (
     <div className="guide">
+      {article && siteOrigin && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              "@context": "https://schema.org",
+              "@type": "Article",
+              headline: guide.title,
+              description: guide.description,
+              author: {
+                "@type": "Organization",
+                name: "Morrow",
+                url: siteOrigin + "/",
+              },
+              url,
+              mainEntityOfPage: url,
+              dateModified: modified,
+              citation: Array.from(sources),
+            }).replaceAll("<", "\\u003c"),
+          }}
+        />
+      )}
       <Header />
       <main id="main">
         <Link href="/">
@@ -37,21 +75,26 @@ export default async function GuidePage(props: Props) {
         </Link>
         <h1>{guide.title}</h1>
         <p>{guide.description}</p>
-        {key === "morrow" && (
-          <div className="calendarShot">
-            <Image
-              src="/calendar.png"
-              alt="Morrow’s Calendar tab with November 23 selected and dots under dates with meetings"
-              width={864}
-              height={1454}
-              sizes="(max-width: 540px) 70vw, 360px"
-            />
+        {article && (
+          <div className="guideByline">
+            Morrow · Updated <time dateTime={modified}>December 20, 2026</time>
           </div>
         )}
         {sections.map(({ id, heading, body, steps, links, comparison }) => (
           <section key={heading} id={id}>
             <h2>{heading}</h2>
             <p>{body}</p>
+            {key === "morrow" && id === "connect" && (
+              <div className="calendarShot">
+                <Image
+                  src="/calendar.png"
+                  alt="Morrow’s Calendar tab with November 23 selected and dots under dates with meetings"
+                  width={864}
+                  height={1454}
+                  sizes="(max-width: 540px) 70vw, 360px"
+                />
+              </div>
+            )}
             {steps && (
               <ol className="guideSteps">
                 {steps.map((step) => (
