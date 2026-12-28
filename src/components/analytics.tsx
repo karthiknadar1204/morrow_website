@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import {
-  disableAnalytics,
+  disableTracking,
   readChoice,
   saveChoice,
   subscribe,
@@ -43,32 +43,28 @@ export function AnalyticsSettings({
 }) {
   const pathname = usePathname();
   const choice = useSyncExternalStore(subscribe, readChoice, () => null);
-  const [editing, setEditing] = useState(false);
+  const [mode, setMode] = useState<"initial" | "editing" | "closed">("initial");
   const settings = useRef<HTMLButtonElement>(null);
-  const panel = useRef<HTMLElement>(null);
+  const cookieBanner = useRef<HTMLElement>(null);
   const title = titles[pathname];
   const available = choice !== null && location.origin === origin && !!title;
   const allowed = available && choice === "allowed";
-  const open = editing || choice === "pending";
+  const editing = mode === "editing";
+  const open = editing || (mode === "initial" && choice === "pending");
 
   useEffect(() => {
     if (allowed) viewPage(measurementId, origin + pathname, title);
-    else if (location.origin === origin)
-      disableAnalytics(choice === "declined");
+    else if (location.origin === origin) disableTracking(choice);
   }, [allowed, choice, measurementId, origin, pathname, title]);
 
   useEffect(() => {
-    if (editing) panel.current?.focus();
+    if (editing) cookieBanner.current?.focus();
   }, [editing]);
-
-  function close() {
-    if (editing) settings.current?.focus();
-    setEditing(false);
-  }
 
   function choose(value: "allowed" | "declined") {
     saveChoice(value);
-    close();
+    if (editing) settings.current?.focus();
+    setMode("initial");
   }
 
   if (!available) return null;
@@ -78,7 +74,7 @@ export function AnalyticsSettings({
         className="analyticsSettings"
         ref={settings}
         aria-expanded={open}
-        onClick={() => setEditing(true)}
+        onClick={() => setMode("editing")}
       >
         Analytics settings
       </button>
@@ -86,10 +82,12 @@ export function AnalyticsSettings({
         <section
           className="analyticsChoice"
           aria-label="Website analytics"
-          ref={panel}
+          ref={cookieBanner}
           tabIndex={-1}
           onKeyDown={(event) => {
-            if (event.key === "Escape") close();
+            if (event.key !== "Escape") return;
+            setMode("closed");
+            settings.current?.focus();
           }}
         >
           <p>

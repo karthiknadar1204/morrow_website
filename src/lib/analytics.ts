@@ -9,7 +9,7 @@ declare global {
 }
 
 type Choice = "allowed" | "declined";
-const preference = "morrow.analytics";
+const consentLocalStorageKey = "morrow.analytics";
 let activeId: string | undefined;
 let pageLocation: string | undefined;
 let storageFailed = false;
@@ -18,7 +18,7 @@ let configured = false;
 export function readChoice() {
   if (storageFailed) return null;
   try {
-    const value = localStorage.getItem(preference);
+    const value = localStorage.getItem(consentLocalStorageKey);
     return value === "allowed" || value === "declined" ? value : "pending";
   } catch {
     return null;
@@ -28,25 +28,25 @@ export function readChoice() {
 export function subscribe(notify: () => void) {
   window.addEventListener("storage", notify);
   window.addEventListener("pageshow", notify);
-  window.addEventListener(preference, notify);
+  window.addEventListener(consentLocalStorageKey, notify);
   return () => {
     window.removeEventListener("storage", notify);
     window.removeEventListener("pageshow", notify);
-    window.removeEventListener(preference, notify);
+    window.removeEventListener(consentLocalStorageKey, notify);
   };
 }
 
 export function saveChoice(choice: Choice) {
   try {
-    localStorage.setItem(preference, choice);
+    localStorage.setItem(consentLocalStorageKey, choice);
   } catch {
     storageFailed = true;
   }
-  window.dispatchEvent(new Event(preference));
+  window.dispatchEvent(new Event(consentLocalStorageKey));
 }
 
-export function disableAnalytics(declined: boolean) {
-  if (!activeId && !declined) return;
+export function disableTracking(choice: ReturnType<typeof readChoice>) {
+  if (!activeId && choice === null) return;
   if (activeId) {
     window[`ga-disable-${activeId}`] = true;
     window.gtag?.("consent", "update", { analytics_storage: "denied" });

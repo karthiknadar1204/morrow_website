@@ -655,8 +655,12 @@ footer small {
 .analyticsChoice button:hover {
   background: #e2ddff;
 }
+html:has(.analyticsChoice) {
+  --consent-space: min(65svh, 155px);
+  scroll-padding-bottom: var(--consent-space);
+}
 footer:has(.analyticsChoice) {
-  padding-bottom: 145px;
+  padding-bottom: var(--consent-space);
 }
 @media (max-width: 620px) {
   .analyticsChoice {
@@ -664,8 +668,8 @@ footer:has(.analyticsChoice) {
     align-items: stretch;
     gap: 10px;
   }
-  footer:has(.analyticsChoice) {
-    padding-bottom: 230px;
+  html:has(.analyticsChoice) {
+    --consent-space: min(65svh, 280px);
   }
 }
 .guide {

@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { AxeBuilder } from "@axe-core/playwright";
+import { readdirSync } from "node:fs";
 import { paths } from "../src/lib/pages";
 
 const publicRoutes = paths.map((key) => "/" + key);
@@ -106,6 +107,41 @@ test("pricing exposes the dedicated Dodo test checkout only", async ({
     page.getByText("Activate this Mac", { exact: true }),
   ).toBeVisible();
   await expect(page.getByText(/we activated a \$9\.00 test key/)).toBeVisible();
+});
+
+test("the private preview exposes no installer, update feed or live purchase", async ({
+  page,
+  request,
+}) => {
+  const artifact = /\.(dmg|pkg|zip|app|exe|ipa)(?:$|[?#])|appcast\.xml/i;
+  expect(
+    readdirSync("public", { recursive: true, withFileTypes: true }).filter(
+      (file) => artifact.test(file.name),
+    ),
+  ).toEqual([]);
+  for (const route of publicRoutes) {
+    await page.goto(route);
+    await expect(page.locator("a[download]")).toHaveCount(0);
+    const urls = await page
+      .locator("a[href]")
+      .evaluateAll((links) =>
+        links.map((link) => (link as HTMLAnchorElement).href),
+      );
+    for (const href of urls) {
+      const url = new URL(href);
+      expect(url.pathname).not.toMatch(artifact);
+      if (/(^|\.)dodopayments\.com$/.test(url.hostname))
+        expect(url.origin).toBe("https://test.checkout.dodopayments.com");
+    }
+    const schema = await page
+      .locator('script[type="application/ld+json"]')
+      .allTextContents();
+    expect(schema.join("\n")).not.toMatch(
+      /"downloadUrl"|"installUrl"|"offers"/,
+    );
+  }
+  for (const route of ["/download", "/updates/morrow/appcast.xml"])
+    expect((await request.get(route, { maxRedirects: 0 })).status()).toBe(404);
 });
 
 test("Morrow’s Mac guide links the native calendar to test pricing", async ({

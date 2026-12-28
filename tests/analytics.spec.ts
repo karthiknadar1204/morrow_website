@@ -163,6 +163,75 @@ test("optional website analytics disclosures match both Markdown responses", asy
 
 if (process.env.MORROW_VERIFY_GA === "1") {
   const site = "https://meetmorrow.space";
+
+  test("a missing choice clears stale analytics cookies and keeps footer links accessible", async ({
+    page,
+    context,
+  }) => {
+    await page.setViewportSize({ width: 320, height: 566 });
+    await context.addCookies(
+      ["_ga", "_ga_8FBXJL12QL", "unrelated"].map((name) => ({
+        url: site,
+        name,
+        value: "stale",
+        secure: true,
+      })),
+    );
+    const requests: string[] = [];
+    page.on("request", (request) => {
+      if (analyticsHost.test(new URL(request.url()).hostname))
+        requests.push(request.url());
+    });
+    await page.goto(site + "/privacy#google-data-sharing");
+    const banner = page.getByRole("region", { name: "Website analytics" });
+    const settings = page.getByRole("button", { name: "Analytics settings" });
+    await expect(banner).toBeVisible();
+    await expect.poll(() => analyticsCookies(page)).toEqual([]);
+    expect((await context.cookies()).map(({ name }) => name)).toContain(
+      "unrelated",
+    );
+    await page.getByRole("link", { name: "Morrow support" }).focus();
+    for (const name of [
+      "Morrow home",
+      "License guide",
+      "Support",
+      "Privacy",
+      "Terms",
+      "Analytics settings",
+    ]) {
+      await page.keyboard.press("Tab");
+      const focused = page.locator(":focus");
+      await expect(focused).toHaveAccessibleName(name);
+      await expect(focused).toBeInViewport();
+      expect(
+        await focused.evaluate((link) => {
+          const rect = link.getBoundingClientRect();
+          return link.contains(
+            document.elementFromPoint(
+              rect.left + rect.width / 2,
+              rect.top + rect.height / 2,
+            ),
+          );
+        }),
+      ).toBe(true);
+    }
+    await page.keyboard.press("Enter");
+    await expect(banner).toBeFocused();
+    await page.keyboard.press("Escape");
+    await expect(banner).toBeHidden();
+    await expect(settings).toBeFocused();
+    expect(await page.evaluate(() => localStorage.length)).toBe(0);
+    await page.keyboard.press("Enter");
+    await banner.getByRole("button", { name: "Decline" }).click();
+    await page.reload();
+    await expect(settings).toBeVisible();
+    await expect(banner).toBeHidden();
+    expect(await page.evaluate(() => ({ ...localStorage }))).toEqual({
+      "morrow.analytics": "declined",
+    });
+    expect(requests).toEqual([]);
+  });
+
   async function observeAnalytics(page: Page) {
     const requests: string[] = [];
     const hits: URLSearchParams[] = [];
