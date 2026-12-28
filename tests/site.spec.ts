@@ -135,6 +135,31 @@ test("Google access, data retention and support are public before connection", a
   await expect(access).toContainText("unverified app warning");
   await access.getByRole("link", { name: "Privacy policy" }).click();
   await expect(page).toHaveURL(/\/privacy$/);
+  const markdown = await (await request.get("/privacy.md")).text();
+  for (const [section, disclosures] of [
+    [
+      "google-data-sharing",
+      ["Google Calendar receives", "Guests and people with access"],
+    ],
+    [
+      "google-data-protection",
+      [
+        "HTTPS with TLS",
+        "macOS Keychain",
+        "device-only",
+        "local calendar database files",
+      ],
+    ],
+    ["google-limited-use", ["AI providers", "raw, aggregated or derived"]],
+    ["google-data-retention", ["Sync stops", "until you remove them"]],
+  ] as const) {
+    const disclosure = page.locator(`main section#${section}`);
+    await expect(disclosure).toBeVisible();
+    for (const text of disclosures) {
+      await expect(disclosure).toContainText(text);
+      expect(markdown).toContain(text);
+    }
+  }
   await expect(page.getByText(/Limited Use requirements/)).toBeVisible();
   await expect(page.getByText(/Revoke at Google and disconnect/)).toBeVisible();
   await expect(
@@ -147,7 +172,7 @@ test("Google access, data retention and support are public before connection", a
   await expect(
     page.getByRole("link", { name: "Google API Services User Data Policy" }),
   ).toHaveAttribute("href", policy);
-  expect(await (await request.get("/privacy.md")).text()).toContain(policy);
+  expect(markdown).toContain(policy);
   await page
     .getByRole("main")
     .getByRole("link", { name: "Morrow support" })

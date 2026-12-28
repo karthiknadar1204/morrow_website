@@ -439,8 +439,45 @@ export const guides = {
   privacy: {
     title: "Privacy policy",
     description:
-      "How Morrow handles your calendar, connected accounts, license and optional website analytics.",
+      "How Morrow for Mac uses, shares and protects Google user data, and how to remove it. Updated December 28, 2026.",
     sections: [
+      {
+        id: "google-access",
+        heading: "What Morrow accesses from Google",
+        body: "Connecting Google is optional. Morrow uses your Google account ID and verified email address to distinguish accounts. It reads your list of calendars so you can choose which to display. For selected calendars, it reads event titles, times, recurrence, locations, notes, organizers, guest addresses and meeting links to show your agenda, check conflicts, schedule reminders and open calls. Separate permissions let you create and manage events on calendars you own and create and manage Google Meet spaces made through Morrow.",
+      },
+      {
+        id: "google-data-sharing",
+        heading: "Who receives Google user data",
+        body: "Morrow communicates directly with Google for sign-in, calendar sync and Meet requests. When you confirm an event change, Google Calendar receives the event details and any guest addresses. Google may send invitations, updates or cancellations to those guests. Guests and people with access to the calendar may see event details and meeting links according to the event and calendar sharing settings.",
+      },
+      {
+        heading: "Sharing on your Mac",
+        body: "When you open a meeting or enable automatic opening, Morrow passes the meeting URL to your chosen browser or browser profile. Copying a link places it on the macOS clipboard. If you enable notifications, macOS receives the reminder details needed to display them. Morrow does not upload your Google account or calendar data to our servers, share it with Dodo Payments, website analytics or advertising providers, or sell it.",
+      },
+      {
+        id: "google-data-protection",
+        heading: "How Morrow protects sensitive Google data",
+        body: "Morrow uses HTTPS with TLS to encrypt data in transit to and from Google. It stores Google access and refresh tokens in the macOS Keychain in device-only entries that do not sync to other devices. Morrow restricts read and write access to its local calendar database files to your macOS user account. The app does not separately encrypt that database. Morrow’s diagnostic summaries exclude tokens, event titles, guest addresses and meeting links.",
+      },
+      {
+        id: "google-limited-use",
+        heading: "Google API data and AI",
+        body: "Morrow uses Google API data only for the calendar and meeting features you choose. It does not send Google user data to AI providers, process it with AI models, or use raw, aggregated or derived Google data to train or improve AI or machine learning models. Morrow’s use and transfer of Google API data follow the Google API Services User Data Policy, including its Limited Use requirements.",
+      },
+      {
+        heading: "On your Mac",
+        body: "Morrow stores account details, calendar copies, hidden events, drafts and saved links locally. Preferences are kept in macOS settings. License details are stored separately in Keychain. There’s no Morrow account or cloud profile.",
+      },
+      {
+        id: "google-data-retention",
+        heading: "Retention and disconnecting Google",
+        body: "In Settings → Accounts, choose Disconnect, then Disconnect from this Mac to remove the account’s credentials from Keychain. If prompted, choose Retry credential cleanup. To withdraw permission on other devices too, choose Revoke at Google and disconnect instead. Events remain in Google. Sync stops, but local account details, calendar copies, drafts and saved links stay on this Mac until you remove them.",
+      },
+      {
+        heading: "Removing local copies",
+        body: "Save any drafts and links you need, then disconnect your accounts. Choose Settings → Privacy → Show local data files and quit Morrow. Delete only the folder selected in Finder to clear that build’s local database. Under Application Support, release builds use Morrow and development builds use Clove/Morrow. Deactivate your license separately before retiring a Mac.",
+      },
       {
         id: "website-analytics",
         heading: "Optional website analytics",
@@ -452,36 +489,12 @@ export const guides = {
         body: "If you allow analytics and try a sample meeting, you can tell us how you first heard about Morrow. Your browser matches your words to a source category. If you send an answer, only the category goes to Google Analytics alongside the visit. We don’t save or transmit the words you enter. Skip the question to send no answer.",
       },
       {
-        heading: "On your Mac",
-        body: "Morrow keeps calendar copies, hidden events, drafts and saved links on your Mac. It stores preferences in macOS settings and keeps Google access tokens and license details in separate Keychain entries. There’s no Morrow account or cloud profile.",
-      },
-      {
-        heading: "Connecting Google",
-        body: "Google access is optional. When you connect, Morrow uses your Google account ID and email to distinguish accounts. It reads your calendar list so you can select calendars. For those calendars, the app reads event details such as titles, times, recurrence, locations, notes, organizers, guest addresses and meeting links to show your agenda, check conflicts and open calls. Your Mac communicates directly with Google.",
-      },
-      {
-        heading: "Making changes and inviting guests",
-        body: "Separate permissions let Morrow create and manage the Google Meet spaces it makes and create, edit or delete events on calendars you own. When you confirm a change, Morrow sends the event details and any guest addresses to Google. Guests can see event details and meeting links in invitations. Opening a meeting passes its link to the selected browser.",
-      },
-      {
-        heading: "How Google data is used",
-        body: "Morrow uses Google API data only for the calendar and meeting features you choose. It does not sell that data, use it for advertising or AI training, or send it to Dodo Payments. Morrow’s use and transfer of Google API data follow the Google API Services User Data Policy, including its Limited Use requirements.",
-      },
-      {
         heading: "Apple services and notifications",
         body: "Calendar and Reminders each require your permission. Changes can sync through the accounts you’ve configured in macOS. Morrow schedules alerts locally. You can hide event titles in Settings → Appearance and change permissions in System Settings → Privacy & Security.",
       },
       {
         heading: "Checkout and license checks",
         body: "Dodo Payments hosts checkout and processes the email and billing details you enter. Morrow sends Dodo your key and a device label to activate a Mac, then uses the key and activation reference to check or release that activation. Use test payment details only during the preview.",
-      },
-      {
-        heading: "Retention and disconnecting Google",
-        body: "In Settings → Accounts, choose Disconnect, then Disconnect from this Mac to remove the account’s credentials from Keychain. If prompted, choose Retry credential cleanup. To withdraw permission on other devices too, choose Revoke at Google and disconnect instead. Events remain in Google. Sync stops, but the last calendar copy, drafts and saved links stay on this Mac until removed.",
-      },
-      {
-        heading: "Removing local copies",
-        body: "Save any drafts and links you need, then disconnect your accounts. Choose Settings → Privacy → Show local data files and quit Morrow. Delete only the folder selected in Finder to clear that build’s local database. Under Application Support, release builds use Morrow and development builds use Clove/Morrow. Deactivate your license separately before retiring a Mac.",
       },
       {
         heading: "Diagnostics and privacy requests",
