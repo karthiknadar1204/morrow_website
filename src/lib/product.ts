@@ -6,7 +6,7 @@ export const product = {
     "Morrow is a Mac menu bar app for Google Calendar and Google Meet. Schedule calls, invite guests and get full-screen reminders. Mac app in private preview.",
   price: "$9.00",
   checkout:
-    "https://test.checkout.dodopayments.com/buy/pdt_0NuPAitW0XquweQCvvAcV?quantity=1",
+    "https://test.checkout.dodopayments.com/buy/pdt_0NscQ4OA1MLmPBb45MYKV?quantity=1",
   license: "Test checkout only. No public download.",
   benefits: [
     "Two active Macs per license",

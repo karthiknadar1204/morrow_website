@@ -13,11 +13,11 @@ if (
   /[\s\p{Cc}]/u.test(key) ||
   /^dodo_(test|live)_/i.test(key) ||
   Buffer.byteLength(key) > 512 ||
-  !/^bus_[a-zA-Z0-9]+$/.test(business) ||
-  !/^pdt_[a-zA-Z0-9]+$/.test(product)
+  business !== "bus_0NscM8t9zLaOUIOTpG2vh" ||
+  product !== "pdt_0NscQ4OA1MLmPBb45MYKV"
 ) {
   console.error(
-    "Provide an unused sandbox license, business and product IDs, and MORROW_VERIFY_UNUSED_TEST_LICENSE=1.",
+    "Provide an unused Morrow test license, Meetpaw business and product IDs, and MORROW_VERIFY_UNUSED_TEST_LICENSE=1.",
   );
   process.exit(1);
 }

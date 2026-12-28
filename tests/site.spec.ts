@@ -4,6 +4,8 @@ import { readdirSync } from "node:fs";
 import { paths } from "../src/lib/pages";
 
 const publicRoutes = paths.map((key) => "/" + key);
+const meetpawCheckout =
+  "https://test.checkout.dodopayments.com/buy/pdt_0NscQ4OA1MLmPBb45MYKV?quantity=1";
 
 test("visitor can preview, browse and join without a calendar or a real call", async ({
   page,
@@ -85,9 +87,7 @@ test("a new tour opens on Meetings even if preferences were left open", async ({
   ).toHaveAttribute("aria-pressed", "true");
 });
 
-test("pricing exposes the dedicated Dodo test checkout only", async ({
-  page,
-}) => {
+test("pricing exposes the Meetpaw sandbox checkout only", async ({ page }) => {
   await page.goto("/");
   await expect(
     page.getByText("Test checkout only. No public download."),
@@ -96,13 +96,15 @@ test("pricing exposes the dedicated Dodo test checkout only", async ({
   await expect(page).toHaveURL(/#pricing$/);
   await expect(page.locator("#pricing")).toContainText("Test mode");
   await expect(page.locator("#pricing")).toContainText("$9.00");
-  await expect(page.locator('a[href*="dodopayments.com"]')).toHaveAttribute(
-    "href",
-    "https://test.checkout.dodopayments.com/buy/pdt_0NuPAitW0XquweQCvvAcV?quantity=1",
-  );
+  await expect(
+    page.getByRole("link", { name: "Open test checkout" }),
+  ).toHaveAttribute("href", meetpawCheckout);
   await page.getByText("Can I use my license on two Macs?").click();
   await expect(page.getByText(/Yes. Activate the same key/)).toBeVisible();
   await page.getByRole("link", { name: "How activation works" }).click();
+  await expect(
+    page.getByText(/“Morrow — Sandbox License” from Meetpaw/),
+  ).toBeVisible();
   await expect(
     page.getByText("Activate this Mac", { exact: true }),
   ).toBeVisible();
@@ -131,7 +133,7 @@ test("the private preview exposes no installer, update feed or live purchase", a
       const url = new URL(href);
       expect(url.pathname).not.toMatch(artifact);
       if (/(^|\.)dodopayments\.com$/.test(url.hostname))
-        expect(url.origin).toBe("https://test.checkout.dodopayments.com");
+        expect(url.href).toBe(meetpawCheckout);
     }
     const schema = await page
       .locator('script[type="application/ld+json"]')

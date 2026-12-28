@@ -531,7 +531,7 @@ export const guides = {
     sections: [
       {
         heading: "Find your key",
-        body: "After a successful test checkout, look for the Morrow license key in your Dodo Payments email or customer portal. Use the key for Morrow for Mac from Ridge. The checkout confirmation alone doesn’t unlock the app.",
+        body: "After test checkout, look for “Morrow — Sandbox License” from Meetpaw in your Dodo Payments email or customer portal. Only keys for this product unlock the preview. The checkout confirmation alone doesn’t unlock the app.",
       },
       {
         heading: "Activate this Mac",
